@@ -23,7 +23,7 @@
     }
     * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
     body { margin: 0; background: var(--bg); color: var(--text); padding: 14px; padding-bottom: 50px; }
-    .container { max-width: 960px; margin: 0 auto; }
+    .container { max-width: 980px; margin: 0 auto; }
     header { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 14px; border-bottom: 1px solid var(--card-border); padding-bottom: 12px; }
     h1 { font-size: 1.25rem; margin: 0; color: var(--accent); }
     .subtitle { font-size: 0.78rem; color: var(--muted); margin-top: 2px; }
@@ -38,6 +38,8 @@
     .btn-live:disabled { opacity: 0.6; cursor: not-allowed; }
     .btn-add { background: #0284c7; border-color: #38bdf8; color: #fff; }
     .btn-sec { background: #1e293b; border-color: #475569; color: #e2e8f0; }
+    .btn-yt { display: inline-flex; align-items: center; gap: 4px; background: #dc262622; border: 1px solid #ef444466; color: #fca5a5; text-decoration: none; padding: 3px 8px; border-radius: 6px; font-size: 0.72rem; font-weight: 600; transition: 0.15s; }
+    .btn-yt:hover { background: #dc262644; border-color: #ef4444; color: #fff; }
     .status-bar { font-size: 0.78rem; color: var(--muted); margin-bottom: 12px; display: flex; justify-content: space-between; flex-wrap: wrap; gap: 6px; background: #1e293b88; padding: 8px 12px; border-radius: 8px; border: 1px solid var(--card-border); }
     .summary { display: grid; grid-template-columns: repeat(auto-fit, minmax(145px, 1fr)); gap: 10px; margin-bottom: 14px; }
     .stat { background: var(--card); border: 1px solid var(--card-border); border-radius: 10px; padding: 10px 12px; }
@@ -46,11 +48,12 @@
     .alloc-bar-wrap { background: var(--card); border: 1px solid var(--card-border); border-radius: 10px; padding: 10px 12px; margin-bottom: 14px; }
     .alloc-bar { height: 10px; border-radius: 999px; background: #0f172a; overflow: hidden; display: flex; margin-top: 6px; }
     .alloc-legend { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 8px; font-size: 0.74rem; color: var(--muted); }
-    .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(290px, 1fr)); gap: 12px; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 12px; }
     .card { background: var(--card); border: 1px solid var(--card-border); border-radius: 12px; padding: 14px; display: flex; flex-direction: column; gap: 9px; position: relative; }
     .card-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
     .stock-name { font-weight: 700; font-size: 1.02rem; }
     .symbol-tag { font-size: 0.68rem; color: var(--muted); font-family: monospace; }
+    .reco-strip { display: flex; justify-content: space-between; align-items: center; background: #0f172a; border: 1px solid #334155; border-radius: 7px; padding: 6px 9px; font-size: 0.76rem; flex-wrap: wrap; gap: 4px; }
     .badge { font-size: 0.7rem; padding: 3px 8px; border-radius: 999px; font-weight: 600; background: #0284c733; color: var(--accent); border: 1px solid #0284c766; }
     .badge.diwali { background: #d9770633; color: var(--amber); border-color: #d9770666; }
     .badge.custom { background: #a855f733; color: #d8b4fe; border-color: #a855f766; }
@@ -73,11 +76,12 @@
     .red { color: var(--red); }
     .modal-bg { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.78); z-index: 50; align-items: center; justify-content: center; padding: 14px; }
     .modal-bg.open { display: flex; }
-    .modal { background: var(--card); border: 1px solid var(--card-border); border-radius: 12px; max-width: 500px; width: 100%; padding: 16px; max-height: 88vh; overflow-y: auto; }
+    .modal { background: var(--card); border: 1px solid var(--card-border); border-radius: 12px; max-width: 660px; width: 100%; padding: 16px; max-height: 88vh; overflow-y: auto; }
     .form-row { display: flex; flex-direction: column; gap: 4px; margin-bottom: 10px; font-size: 0.82rem; }
     .form-grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
     .form-grid3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 6px; }
-    .bulk-grid { display: grid; grid-template-columns: 1fr 110px; gap: 8px; margin: 12px 0; align-items: center; font-size: 0.85rem; }
+    .bulk-grid { display: grid; grid-template-columns: 1.1fr 110px 80px 80px 1.2fr; gap: 6px; margin: 12px 0; align-items: center; font-size: 0.78rem; }
+    .bulk-grid input { padding: 5px 6px; font-size: 0.76rem; width: 100%; }
   </style>
 </head>
 <body>
@@ -85,18 +89,18 @@
   <header>
     <div>
       <h1>Anil Singhvi SIP Tracker 2026 <span style="font-size:0.7rem;background:#38bdf822;color:#38bdf8;padding:2px 6px;border-radius:6px;">PRO</span></h1>
-      <div class="subtitle">Navratri Navratna SIP, Diwali Picks & Custom Portfolio Tracker</div>
+      <div class="subtitle">Recommend Date, Reco Price, Zee Business Video Links & Live SIP Tracker</div>
     </div>
     <div class="header-actions">
       <button id="liveBtn" class="btn-live" onclick="fetchAllLivePrices()">🔄 Live Prices</button>
       <button class="btn-add" onclick="openAddModal()">+ Add Stock</button>
-      <button class="btn-sec" onclick="openBulkModal()">⚡ Quick Edit</button>
+      <button class="btn-sec" onclick="openBulkModal()">⚡ Edit All / Links</button>
       <button class="btn-sec" onclick="openBackupModal()">💾 Backup</button>
     </div>
   </header>
 
   <div class="status-bar">
-    <span id="syncStatus">Status: Ready (Live NSE/BSE fetch, + Add Stock & Backup active)</span>
+    <span id="syncStatus">Status: Ready (Video Links + Reco Date + Live Fetch active)</span>
     <span id="lastUpdated">Last Updated: —</span>
   </div>
 
@@ -126,7 +130,7 @@
       <div class="form-row"><label>Stock Name *</label><input id="add_name" placeholder="e.g. Tata Motors" /></div>
       <div class="form-row"><label>NSE Symbol (Live Fetch ke liye)</label><input id="add_sym" placeholder="e.g. TATAMOTORS.NS" /></div>
     </div>
-    <div class="form-grid2">
+    <div class="form-grid3">
       <div class="form-row"><label>Category</label>
         <select id="add_series">
           <option value="Custom">My Custom</option>
@@ -134,7 +138,8 @@
           <option value="Diwali">Diwali Pick</option>
         </select>
       </div>
-      <div class="form-row"><label>Reco / Base Price (₹) *</label><input type="number" step="0.05" id="add_reco" placeholder="e.g. 850" /></div>
+      <div class="form-row"><label>Recommend Date *</label><input type="date" id="add_date" /></div>
+      <div class="form-row"><label>Reco Day Price (₹) *</label><input type="number" step="0.05" id="add_reco" placeholder="e.g. 850" /></div>
     </div>
     <div class="form-grid3">
       <div class="form-row"><label>Target 1 (₹)</label><input type="number" step="0.05" id="add_t1" placeholder="1000" /></div>
@@ -144,6 +149,10 @@
     <div class="form-grid2">
       <div class="form-row"><label>SIP Dip Trigger (%)</label><input type="number" id="add_dip" value="15" /></div>
       <div class="form-row"><label>SIP Strategy Rule</label><input id="add_rule" value="Har 15% girawat par SIP" /></div>
+    </div>
+    <div class="form-row">
+      <label>▶️ Video Link (YouTube URL - Optional, khali chhodne par auto-search link banega)</label>
+      <input type="url" id="add_video" placeholder="https://www.youtube.com/watch?v=..." />
     </div>
     <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:10px;">
       <button onclick="closeModal('addModal')">Cancel</button>
@@ -156,13 +165,16 @@
 <div class="modal-bg" id="bulkModal">
   <div class="modal">
     <div style="display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid var(--card-border);padding-bottom:8px;">
-      <strong>Sabhi Stocks ka CMP Ek Sath Update Karein</strong>
+      <strong>Date, Reco Price, CMP & Video Link Update Karein</strong>
       <button onclick="closeModal('bulkModal')" style="padding:3px 8px;">✕</button>
     </div>
-    <div class="bulk-grid" id="bulkList"></div>
+    <div class="bulk-grid" style="color:var(--muted);font-weight:700;margin-bottom:4px;">
+      <span>Stock</span><span>Reco Date</span><span>Reco ₹</span><span>CMP ₹</span><span>Video URL</span>
+    </div>
+    <div class="bulk-grid" id="bulkList" style="margin-top:0;"></div>
     <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:12px;">
       <button onclick="closeModal('bulkModal')">Cancel</button>
-      <button class="btn-live" onclick="saveBulkPrices()">Save All Prices</button>
+      <button class="btn-live" onclick="saveBulkPrices()">Save All Changes</button>
     </div>
   </div>
 </div>
@@ -174,7 +186,7 @@
       <strong>💾 Portfolio Data Backup & Restore</strong>
       <button onclick="closeModal('backupModal')" style="padding:3px 8px;">✕</button>
     </div>
-    <p style="font-size:0.8rem;color:var(--muted);margin-top:0;">Apni saari SIP quantities, buy prices aur custom stocks ka backup file download karein ya Excel (CSV) me export karein.</p>
+    <p style="font-size:0.8rem;color:var(--muted);margin-top:0;">Apni saari SIP quantities, video links, recommend dates, buy prices aur custom stocks ka backup download karein ya Excel (CSV) me export karein.</p>
     <div style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px;">
       <button class="btn-live" onclick="downloadBackupJSON()">⬇️ Download Backup (.json)</button>
       <button class="btn-add" onclick="exportCSV()">📊 Export Excel (.csv)</button>
@@ -192,23 +204,34 @@
 
 <script>
 const DEFAULT_STOCKS = [
-  { id: 1, name: "Groww", symbol: "GROWW.NS", series: "Navratri", reco: 205, cmp: 205, targets: [250, 300, 350], dipPct: 15, rule: "Har 15% girawat par 2 bar SIP", note: "" },
-  { id: 2, name: "Mangalam Cement", symbol: "MANGLMCEM.NS", series: "Navratri", reco: 975, cmp: 975, targets: [1150, 1450, 1700], dipPct: 15, rule: "Har 15% girawat par 2 bar SIP", note: "" },
-  { id: 3, name: "Tilaknagar Ind.", symbol: "TI.NS", series: "Navratri", reco: 515, cmp: 515, targets: [680, 820, 1000], dipPct: 15, rule: "Har 15% girawat par SIP", note: "" },
-  { id: 4, name: "Maruti Suzuki", symbol: "MARUTI.NS", series: "Navratri", reco: 11315, cmp: 11315, targets: [13000, 14700, 18000], dipPct: 10, rule: "Har 10% girawat par SIP", note: "" },
-  { id: 5, name: "BHEL", symbol: "BHEL.NS", series: "Navratri", reco: 440, cmp: 440, targets: [500, 575, 775], dipPct: 10, rule: "Har 10% girawat par 2 bar SIP", note: "" },
-  { id: 6, name: "Urban Company", symbol: "URBANCO.NS", series: "Navratri", reco: 163, cmp: 163, targets: [190, 240, 290], dipPct: 15, rule: "Har 15% girawat par 2 bar SIP", note: "" },
-  { id: 7, name: "NMDC Steel", symbol: "NSLNISP.NS", series: "Navratri", reco: 39.65, cmp: 39.65, targets: [50, 60, 70], dipPct: 12, rule: "10-15% girawat par SIP", note: "" },
-  { id: 8, name: "Biocon", symbol: "BIOCON.NS", series: "Navratri", reco: 350, cmp: 350, targets: [450, 550, 650], dipPct: 12, rule: "10-15% girawat par SIP", note: "" },
-  { id: 9, name: "PFC", symbol: "PFC.NS", series: "Navratri", reco: 342, cmp: 342, targets: [450, 550, 650], dipPct: 12, rule: "10-15% girawat par SIP", note: "" },
-  { id: 10, name: "Welspun Living", symbol: "WELSPUNLIV.NS", series: "Navratri", reco: 218, cmp: 218, targets: [275, 330, 400], dipPct: 15, rule: "Har 15% girawat par SIP", note: "" },
-  { id: 11, name: "Happy Forgings", symbol: "HAPPYFORGE.NS", series: "Diwali", reco: 1800, cmp: 1800, targets: [2100, 2450, 3200], dipPct: 15, rule: "Har 15% girawat par 2 bar SIP", note: "" },
-  { id: 12, name: "CONCOR", symbol: "CONCOR.NS", series: "Diwali", reco: 442, cmp: 442, targets: [530, 580, 650], dipPct: 12, rule: "Girawat par staggered SIP", note: "" },
-  { id: 13, name: "Lenskart", symbol: "LENSKART.NS", series: "Diwali", reco: 400, cmp: 400, targets: [480, 560, 650], dipPct: 15, rule: "Girawat par kiston mein jama karein", note: "" }
+  { id: 1, name: "Groww", symbol: "GROWW.NS", series: "Navratri", recoDate: "2026-10-12", reco: 205, cmp: 205, targets: [250, 300, 350], dipPct: 15, rule: "Har 15% girawat par 2 bar SIP", videoUrl: "https://www.youtube.com/watch?v=qpAvWGd9dJ8", note: "" },
+  { id: 2, name: "Mangalam Cement", symbol: "MANGLMCEM.NS", series: "Navratri", recoDate: "2026-10-13", reco: 975, cmp: 975, targets: [1150, 1450, 1700], dipPct: 15, rule: "Har 15% girawat par 2 bar SIP", videoUrl: "https://www.youtube.com/results?search_query=Anil+Singhvi+Mangalam+Cement+Navratna+SIP+Zee+Business", note: "" },
+  { id: 3, name: "Tilaknagar Ind.", symbol: "TI.NS", series: "Navratri", recoDate: "2026-10-14", reco: 515, cmp: 515, targets: [680, 820, 1000], dipPct: 15, rule: "Har 15% girawat par SIP", videoUrl: "https://www.youtube.com/results?search_query=Anil+Singhvi+Tilaknagar+Industries+Navratna+SIP+Zee+Business", note: "" },
+  { id: 4, name: "Maruti Suzuki", symbol: "MARUTI.NS", series: "Navratri", recoDate: "2026-10-15", reco: 11315, cmp: 11315, targets: [13000, 14700, 18000], dipPct: 10, rule: "Har 10% girawat par SIP", videoUrl: "https://www.youtube.com/results?search_query=Anil+Singhvi+Maruti+Suzuki+Navratna+SIP+Zee+Business", note: "" },
+  { id: 5, name: "BHEL", symbol: "BHEL.NS", series: "Navratri", recoDate: "2026-10-16", reco: 440, cmp: 440, targets: [500, 575, 775], dipPct: 10, rule: "Har 10% girawat par 2 bar SIP", videoUrl: "https://www.youtube.com/results?search_query=Anil+Singhvi+BHEL+Navratna+SIP+Zee+Business", note: "" },
+  { id: 6, name: "Urban Company", symbol: "URBANCO.NS", series: "Navratri", recoDate: "2026-10-19", reco: 163, cmp: 163, targets: [190, 240, 290], dipPct: 15, rule: "Har 15% girawat par 2 bar SIP", videoUrl: "https://www.youtube.com/results?search_query=Anil+Singhvi+Urban+Company+Navratna+SIP+Zee+Business", note: "" },
+  { id: 7, name: "NMDC Steel", symbol: "NSLNISP.NS", series: "Navratri", recoDate: "2026-10-19", reco: 39.65, cmp: 39.65, targets: [50, 60, 70], dipPct: 12, rule: "10-15% girawat par SIP", videoUrl: "https://www.youtube.com/results?search_query=Anil+Singhvi+NMDC+Steel+Navratna+SIP+Zee+Business", note: "" },
+  { id: 8, name: "Biocon", symbol: "BIOCON.NS", series: "Navratri", recoDate: "2026-10-20", reco: 350, cmp: 350, targets: [450, 550, 650], dipPct: 12, rule: "10-15% girawat par SIP", videoUrl: "https://www.youtube.com/results?search_query=Anil+Singhvi+Biocon+Navratna+SIP+Zee+Business", note: "" },
+  { id: 9, name: "PFC", symbol: "PFC.NS", series: "Navratri", recoDate: "2026-10-20", reco: 342, cmp: 342, targets: [450, 550, 650], dipPct: 12, rule: "10-15% girawat par SIP", videoUrl: "https://www.youtube.com/results?search_query=Anil+Singhvi+PFC+Navratna+SIP+Zee+Business", note: "" },
+  { id: 10, name: "Welspun Living", symbol: "WELSPUNLIV.NS", series: "Navratri", recoDate: "2026-10-20", reco: 218, cmp: 218, targets: [275, 330, 400], dipPct: 15, rule: "Har 15% girawat par SIP", videoUrl: "https://www.youtube.com/results?search_query=Anil+Singhvi+Welspun+Living+Navratna+SIP+Zee+Business", note: "" },
+  { id: 11, name: "Happy Forgings", symbol: "HAPPYFORGE.NS", series: "Diwali", recoDate: "2026-11-04", reco: 1800, cmp: 1800, targets: [2100, 2450, 3200], dipPct: 15, rule: "Har 15% girawat par 2 bar SIP", videoUrl: "https://www.youtube.com/results?search_query=Anil+Singhvi+Happy+Forgings+Diwali+Pick+Zee+Business", note: "" },
+  { id: 12, name: "CONCOR", symbol: "CONCOR.NS", series: "Diwali", recoDate: "2026-11-05", reco: 442, cmp: 442, targets: [530, 580, 650], dipPct: 12, rule: "Girawat par staggered SIP", videoUrl: "https://www.youtube.com/results?search_query=Anil+Singhvi+CONCOR+Diwali+Pick+Zee+Business", note: "" },
+  { id: 13, name: "Lenskart", symbol: "LENSKART.NS", series: "Diwali", recoDate: "2026-11-06", reco: 400, cmp: 400, targets: [480, 560, 650], dipPct: 15, rule: "Girawat par kiston mein jama karein", videoUrl: "https://www.youtube.com/results?search_query=Anil+Singhvi+Lenskart+Diwali+Pick+Zee+Business", note: "" }
 ];
 
-const STORAGE_KEY = "singhvi_sip_2026_pro_v1";
-let stocks = JSON.parse(localStorage.getItem(STORAGE_KEY)) || JSON.parse(localStorage.getItem("singhvi_sip_2026_v2")) || DEFAULT_STOCKS.map(s => ({
+const STORAGE_KEY = "singhvi_sip_2026_pro_v3";
+let rawSaved = JSON.parse(localStorage.getItem(STORAGE_KEY)) || JSON.parse(localStorage.getItem("singhvi_sip_2026_pro_v2")) || JSON.parse(localStorage.getItem("singhvi_sip_2026_pro_v1"));
+
+let stocks = rawSaved ? rawSaved.map(s => {
+  const def = DEFAULT_STOCKS.find(d => d.id === s.id);
+  const fallbackYt = `https://www.youtube.com/results?search_query=${encodeURIComponent("Anil Singhvi " + s.name + " Zee Business")}`;
+  return {
+    ...s,
+    recoDate: s.recoDate || (def ? def.recoDate : "2026-10-15"),
+    videoUrl: s.videoUrl || (def ? def.videoUrl : fallbackYt),
+    note: s.note || ""
+  };
+}) : DEFAULT_STOCKS.map(s => ({
   ...s,
   tranches: [
     { qty: 0, price: s.reco },
@@ -218,6 +241,15 @@ let stocks = JSON.parse(localStorage.getItem(STORAGE_KEY)) || JSON.parse(localSt
   open: false
 }));
 let currentFilter = "ALL";
+
+function formatDateIN(iso) {
+  if (!iso) return "—";
+  const parts = iso.split("-");
+  if (parts.length !== 3) return iso;
+  const months = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+  const m = months[parseInt(parts[1], 10) - 1] || parts[1];
+  return `${parts[2]} ${m} ${parts[0]}`;
+}
 
 function save(updateTime = false) {
   localStorage.setItem(STORAGE_KEY, JSON.stringify(stocks));
@@ -231,13 +263,17 @@ function save(updateTime = false) {
 function openModal(id) { document.getElementById(id).classList.add("open"); }
 function closeModal(id) { document.getElementById(id).classList.remove("open"); }
 
-function openAddModal() { openModal("addModal"); }
+function openAddModal() {
+  document.getElementById("add_date").value = new Date().toISOString().slice(0, 10);
+  openModal("addModal");
+}
 
 function saveNewStock() {
   const name = document.getElementById("add_name").value.trim();
   const reco = parseFloat(document.getElementById("add_reco").value);
+  const recoDate = document.getElementById("add_date").value || new Date().toISOString().slice(0, 10);
   if (!name || isNaN(reco) || reco <= 0) {
-    alert("Kripya Stock Name aur sahi Reco Price dalein.");
+    alert("Kripya Stock Name aur sahi Reco Day Price dalein.");
     return;
   }
   let sym = document.getElementById("add_sym").value.trim().toUpperCase();
@@ -248,17 +284,21 @@ function saveNewStock() {
   const t2 = parseFloat(document.getElementById("add_t2").value) || +(reco * 1.4).toFixed(0);
   const t3 = parseFloat(document.getElementById("add_t3").value) || +(reco * 1.65).toFixed(0);
   const rule = document.getElementById("add_rule").value.trim() || `Har ${dipPct}% girawat par SIP`;
+  const rawVideo = document.getElementById("add_video").value.trim();
+  const videoUrl = rawVideo || `https://www.youtube.com/results?search_query=${encodeURIComponent("Anil Singhvi " + name + " Zee Business")}`;
 
   const newStock = {
     id: Date.now(),
     name,
     symbol: sym || "CUSTOM",
     series,
+    recoDate,
     reco,
     cmp: reco,
     targets: [t1, t2, t3],
     dipPct,
     rule,
+    videoUrl,
     note: "",
     tranches: [
       { qty: 0, price: reco },
@@ -273,8 +313,9 @@ function saveNewStock() {
   document.getElementById("add_name").value = "";
   document.getElementById("add_sym").value = "";
   document.getElementById("add_reco").value = "";
+  document.getElementById("add_video").value = "";
   render();
-  document.getElementById("syncStatus").innerHTML = `<span class="green">✅ Naya stock "${name}" add ho gaya!</span>`;
+  document.getElementById("syncStatus").innerHTML = `<span class="green">✅ "${name}" video link ke saath add ho gaya!</span>`;
 }
 
 function deleteStock(id) {
@@ -345,27 +386,36 @@ async function fetchAllLivePrices() {
     render();
     statusEl.innerHTML = `<span class="green">✅ ${updatedCount}/${stocks.length} stocks ke live NSE prices update ho gaye!</span>`;
   } else {
-    statusEl.innerHTML = `<span style="color:var(--amber)">⚠️ Live feed blocked/offline hai. <b>"⚡ Quick Edit"</b> se prices update karein.</span>`;
+    statusEl.innerHTML = `<span style="color:var(--amber)">⚠️ Live feed blocked/offline hai. <b>"⚡ Edit All / Links"</b> se update karein.</span>`;
   }
 }
 
 function openBulkModal() {
   document.getElementById("bulkList").innerHTML = stocks.map(s => `
-    <div><b>${s.name}</b> <span style="font-size:0.72rem;color:var(--muted)">(Reco ₹${s.reco})</span></div>
+    <div><b>${s.name}</b></div>
+    <input type="date" id="bulk_dt_${s.id}" value="${s.recoDate || '2026-10-15'}" />
+    <input type="number" step="0.05" id="bulk_rc_${s.id}" value="${s.reco}" />
     <input type="number" step="0.05" id="bulk_in_${s.id}" value="${s.cmp}" />
+    <input type="url" id="bulk_vd_${s.id}" value="${(s.videoUrl || '').replace(/"/g, '&quot;')}" placeholder="YouTube link" />
   `).join("");
   openModal("bulkModal");
 }
 
 function saveBulkPrices() {
   stocks.forEach(s => {
+    const dt = document.getElementById(`bulk_dt_${s.id}`).value;
+    const rc = parseFloat(document.getElementById(`bulk_rc_${s.id}`).value);
     const val = parseFloat(document.getElementById(`bulk_in_${s.id}`).value);
+    const vd = document.getElementById(`bulk_vd_${s.id}`).value.trim();
+    if (dt) s.recoDate = dt;
+    if (!isNaN(rc) && rc > 0) s.reco = rc;
     if (!isNaN(val) && val > 0) s.cmp = val;
+    if (vd) s.videoUrl = vd;
   });
   save(true);
   render();
   closeModal("bulkModal");
-  document.getElementById("syncStatus").innerHTML = `<span class="green">✅ Sabhi stocks ke CMP update aur save ho gaye!</span>`;
+  document.getElementById("syncStatus").innerHTML = `<span class="green">✅ Sabhi stocks ke Dates, Prices aur Video Links save ho gaye!</span>`;
 }
 
 function openBackupModal() { openModal("backupModal"); }
@@ -402,13 +452,14 @@ function restoreBackupJSON(event) {
 }
 
 function exportCSV() {
-  const headers = ["Stock Name", "Symbol", "Category", "Reco Price", "Live CMP", "T1", "T2", "T3", "Total Qty", "Avg Buy Price", "Invested", "Current Value", "P&L", "Notes"];
+  const headers = ["Stock Name", "Symbol", "Category", "Recommend Date", "Reco Day Price", "Live CMP", "Since Reco %", "T1", "T2", "T3", "Total Qty", "Avg Buy Price", "Invested", "Current Value", "P&L", "Video Link", "Notes"];
   const rows = stocks.map(s => {
     const qty = s.tranches.reduce((a,b) => a + (b.qty||0), 0);
     const inv = s.tranches.reduce((a,b) => a + (b.qty||0)*(b.price||0), 0);
     const cur = qty * s.cmp;
     const avg = qty > 0 ? (inv / qty).toFixed(2) : 0;
-    return [s.name, s.symbol, s.series, s.reco, s.cmp, s.targets[0], s.targets[1], s.targets[2], qty, avg, inv.toFixed(2), cur.toFixed(2), (cur - inv).toFixed(2), `"${(s.note||"").replace(/"/g,'""')}"`].join(",");
+    const chg = (((s.cmp - s.reco) / s.reco) * 100).toFixed(2) + "%";
+    return [s.name, s.symbol, s.series, s.recoDate || "", s.reco, s.cmp, chg, s.targets[0], s.targets[1], s.targets[2], qty, avg, inv.toFixed(2), cur.toFixed(2), (cur - inv).toFixed(2), `"${(s.videoUrl||"").replace(/"/g,'""')}"`, `"${(s.note||"").replace(/"/g,'""')}"`].join(",");
   });
   const csv = [headers.join(","), ...rows].join("\n");
   const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
@@ -453,6 +504,7 @@ function updateNote(id, val) {
 function resetAll() {
   if (confirm("Sabhi custom changes aur SIP quantity reset karein?")) {
     localStorage.removeItem(STORAGE_KEY);
+    localStorage.removeItem("singhvi_sip_2026_pro_v2");
     localStorage.removeItem("singhvi_sip_last_sync");
     location.reload();
   }
@@ -527,18 +579,25 @@ function render() {
 
     const dip1 = +(s.reco * (1 - s.dipPct/100)).toFixed(1);
     const dip2 = +(s.reco * (1 - (2 * s.dipPct)/100)).toFixed(1);
+    const ytLink = s.videoUrl || `https://www.youtube.com/results?search_query=${encodeURIComponent("Anil Singhvi " + s.name + " Zee Business")}`;
 
     return `
       <div class="card">
         <div class="card-top">
           <div>
             <div class="stock-name">${s.name} <span class="symbol-tag">${s.symbol}</span></div>
-            <div style="font-size:0.75rem;color:var(--muted)">Reco: ₹${s.reco} • <span class="${chgPct >= 0 ? 'green' : 'red'}">${chgPct >= 0 ? '+' : ''}${chgPct}%</span> • Max Upside: <b class="green">+${upsidePct}%</b></div>
+            <div style="font-size:0.74rem;color:var(--muted)">Since Reco: <b class="${chgPct >= 0 ? 'green' : 'red'}">${chgPct >= 0 ? '+' : ''}${chgPct}%</b> • Max Upside: <b class="green">+${upsidePct}%</b></div>
           </div>
           <div style="display:flex;gap:5px;align-items:center;">
+            <a class="btn-yt" href="${ytLink}" target="_blank" rel="noopener noreferrer" title="Watch Zee Business Video">▶️ Video</a>
             <span class="badge ${s.series === 'Diwali' ? 'diwali' : (s.series === 'Custom' ? 'custom' : '')}">${s.series}</span>
             <button onclick="deleteStock(${s.id})" title="Delete stock" style="padding:2px 6px;font-size:0.7rem;color:#94a3b8;border:none;background:transparent;">✕</button>
           </div>
+        </div>
+
+        <div class="reco-strip">
+          <span>📅 Reco: <b style="color:#e2e8f0">${formatDateIN(s.recoDate)}</b></span>
+          <span>Reco Price: <b style="color:var(--accent)">₹${s.reco}</b></span>
         </div>
 
         <div class="prices">

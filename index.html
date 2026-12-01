@@ -7,7 +7,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="Singhvi SIP" />
-  <title>Anil Singhvi SIP Tracker 2026</title>
+  <title>Anil Singhvi SIP Tracker 2026 Pro</title>
   <link rel="manifest" href="data:application/manifest+json;base64,eyJuYW1lIjoiQW5pbCBTaW5naHZpIFNJUCBUcmFja2VyIDIwMjYiLCJzaG9ydF9uYW1lIjoiU2luZ2h2aSBTSVAiLCJzdGFydF91cmwiOiIuIiwiZGlzcGxheSI6InN0YW5kYWxvbmUiLCJiYWNrZ3JvdW5kX2NvbG9yIjoiIzBmMTcyYSIsInRoZW1lX2NvbG9yIjoiIzBmMTcyYSJ9" />
   <style>
     :root {
@@ -22,49 +22,61 @@
       --red: #ef4444;
     }
     * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
-    body { margin: 0; background: var(--bg); color: var(--text); padding: 14px; padding-bottom: 40px; }
-    .container { max-width: 920px; margin: 0 auto; }
+    body { margin: 0; background: var(--bg); color: var(--text); padding: 14px; padding-bottom: 50px; }
+    .container { max-width: 960px; margin: 0 auto; }
     header { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 14px; border-bottom: 1px solid var(--card-border); padding-bottom: 12px; }
     h1 { font-size: 1.25rem; margin: 0; color: var(--accent); }
     .subtitle { font-size: 0.78rem; color: var(--muted); margin-top: 2px; }
-    .header-actions { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
-    .controls { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
-    button, select, input { background: var(--card); color: var(--text); border: 1px solid var(--card-border); border-radius: 8px; padding: 7px 11px; font-size: 0.85rem; }
+    .header-actions { display: flex; gap: 7px; align-items: center; flex-wrap: wrap; }
+    .controls { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; align-items: center; }
+    button, select, input, textarea { background: var(--card); color: var(--text); border: 1px solid var(--card-border); border-radius: 8px; padding: 7px 11px; font-size: 0.84rem; }
     button { cursor: pointer; font-weight: 600; transition: 0.15s; }
     button:hover { border-color: var(--accent); }
     button.active { background: var(--accent); color: #0f172a; border-color: var(--accent); }
-    .btn-live { background: #16a34a; border-color: #22c55e; color: #fff; display: flex; align-items: center; gap: 6px; }
+    .btn-live { background: #16a34a; border-color: #22c55e; color: #fff; display: flex; align-items: center; gap: 5px; }
     .btn-live:hover { background: #15803d; }
     .btn-live:disabled { opacity: 0.6; cursor: not-allowed; }
-    .btn-bulk { background: #0284c733; border-color: #38bdf8; color: #38bdf8; }
+    .btn-add { background: #0284c7; border-color: #38bdf8; color: #fff; }
+    .btn-sec { background: #1e293b; border-color: #475569; color: #e2e8f0; }
     .status-bar { font-size: 0.78rem; color: var(--muted); margin-bottom: 12px; display: flex; justify-content: space-between; flex-wrap: wrap; gap: 6px; background: #1e293b88; padding: 8px 12px; border-radius: 8px; border: 1px solid var(--card-border); }
-    .summary { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 10px; margin-bottom: 16px; }
+    .summary { display: grid; grid-template-columns: repeat(auto-fit, minmax(145px, 1fr)); gap: 10px; margin-bottom: 14px; }
     .stat { background: var(--card); border: 1px solid var(--card-border); border-radius: 10px; padding: 10px 12px; }
     .stat-label { font-size: 0.72rem; color: var(--muted); text-transform: uppercase; }
-    .stat-val { font-size: 1.15rem; font-weight: 700; margin-top: 4px; }
-    .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 12px; }
-    .card { background: var(--card); border: 1px solid var(--card-border); border-radius: 12px; padding: 14px; display: flex; flex-direction: column; gap: 10px; }
+    .stat-val { font-size: 1.12rem; font-weight: 700; margin-top: 4px; }
+    .alloc-bar-wrap { background: var(--card); border: 1px solid var(--card-border); border-radius: 10px; padding: 10px 12px; margin-bottom: 14px; }
+    .alloc-bar { height: 10px; border-radius: 999px; background: #0f172a; overflow: hidden; display: flex; margin-top: 6px; }
+    .alloc-legend { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 8px; font-size: 0.74rem; color: var(--muted); }
+    .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(290px, 1fr)); gap: 12px; }
+    .card { background: var(--card); border: 1px solid var(--card-border); border-radius: 12px; padding: 14px; display: flex; flex-direction: column; gap: 9px; position: relative; }
     .card-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
     .stock-name { font-weight: 700; font-size: 1.02rem; }
     .symbol-tag { font-size: 0.68rem; color: var(--muted); font-family: monospace; }
     .badge { font-size: 0.7rem; padding: 3px 8px; border-radius: 999px; font-weight: 600; background: #0284c733; color: var(--accent); border: 1px solid #0284c766; }
     .badge.diwali { background: #d9770633; color: var(--amber); border-color: #d9770666; }
+    .badge.custom { background: #a855f733; color: #d8b4fe; border-color: #a855f766; }
     .prices { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; background: #0f172a88; padding: 8px; border-radius: 8px; font-size: 0.82rem; }
     .cmp-row { display: flex; gap: 4px; margin-top: 3px; align-items: center; }
     .cmp-input { width: 100%; font-weight: 700; color: var(--accent); padding: 5px 7px; }
     .mini-refresh { padding: 5px 7px; font-size: 0.75rem; background: #0f172a; }
+    .prog-wrap { background: #0f172a; border-radius: 999px; height: 7px; overflow: hidden; margin-top: 4px; }
+    .prog-fill { height: 100%; background: linear-gradient(90deg, #38bdf8, #22c55e); transition: width 0.25s; }
     .targets { display: flex; gap: 6px; flex-wrap: wrap; }
-    .t-pill { font-size: 0.75rem; padding: 4px 8px; border-radius: 6px; background: #1e293b; border: 1px solid var(--card-border); }
-    .t-pill.hit { background: #16a34a33; border-color: var(--green); color: var(--green); }
+    .t-pill { font-size: 0.74rem; padding: 4px 8px; border-radius: 6px; background: #1e293b; border: 1px solid var(--card-border); }
+    .t-pill.hit { background: #16a34a33; border-color: var(--green); color: var(--green); font-weight: 700; }
+    .dip-levels { display: grid; grid-template-columns: repeat(3, 1fr); gap: 5px; background: #0f172a66; padding: 6px; border-radius: 7px; font-size: 0.72rem; text-align: center; }
     .sip-box { border-top: 1px solid var(--card-border); padding-top: 8px; font-size: 0.8rem; }
-    .tranche-row { display: grid; grid-template-columns: 55px 1fr 1fr; gap: 6px; margin-top: 6px; align-items: center; }
+    .tranche-row { display: grid; grid-template-columns: 52px 1fr 1fr; gap: 6px; margin-top: 6px; align-items: center; }
     .tranche-row input { width: 100%; padding: 5px 7px; font-size: 0.8rem; }
+    .note-input { width: 100%; margin-top: 8px; font-size: 0.76rem; padding: 6px 8px; background: #0f172a; }
     .alert-dip { font-size: 0.75rem; color: var(--amber); font-weight: 600; }
     .green { color: var(--green); }
     .red { color: var(--red); }
-    .modal-bg { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.75); z-index: 50; align-items: center; justify-content: center; padding: 16px; }
+    .modal-bg { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.78); z-index: 50; align-items: center; justify-content: center; padding: 14px; }
     .modal-bg.open { display: flex; }
-    .modal { background: var(--card); border: 1px solid var(--card-border); border-radius: 12px; max-width: 500px; width: 100%; padding: 16px; max-height: 85vh; overflow-y: auto; }
+    .modal { background: var(--card); border: 1px solid var(--card-border); border-radius: 12px; max-width: 500px; width: 100%; padding: 16px; max-height: 88vh; overflow-y: auto; }
+    .form-row { display: flex; flex-direction: column; gap: 4px; margin-bottom: 10px; font-size: 0.82rem; }
+    .form-grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .form-grid3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 6px; }
     .bulk-grid { display: grid; grid-template-columns: 1fr 110px; gap: 8px; margin: 12px 0; align-items: center; font-size: 0.85rem; }
   </style>
 </head>
@@ -72,75 +84,143 @@
 <div class="container">
   <header>
     <div>
-      <h1>Anil Singhvi SIP Tracker 2026</h1>
-      <div class="subtitle">Navratri Navratna SIP (10) & Diwali Picks (3) • 1–3 Year Horizon</div>
+      <h1>Anil Singhvi SIP Tracker 2026 <span style="font-size:0.7rem;background:#38bdf822;color:#38bdf8;padding:2px 6px;border-radius:6px;">PRO</span></h1>
+      <div class="subtitle">Navratri Navratna SIP, Diwali Picks & Custom Portfolio Tracker</div>
     </div>
     <div class="header-actions">
-      <button id="liveBtn" class="btn-live" onclick="fetchAllLivePrices()">🔄 Update Live Prices</button>
-      <button class="btn-bulk" onclick="openBulkModal()">⚡ Quick Edit All</button>
-      <button onclick="resetAll()" style="font-size:0.75rem;color:#fca5a5;">Reset</button>
+      <button id="liveBtn" class="btn-live" onclick="fetchAllLivePrices()">🔄 Live Prices</button>
+      <button class="btn-add" onclick="openAddModal()">+ Add Stock</button>
+      <button class="btn-sec" onclick="openBulkModal()">⚡ Quick Edit</button>
+      <button class="btn-sec" onclick="openBackupModal()">💾 Backup</button>
     </div>
   </header>
 
   <div class="status-bar">
-    <span id="syncStatus">Status: Ready (Live NSE/BSE fetch ya manual update karein)</span>
+    <span id="syncStatus">Status: Ready (Live NSE/BSE fetch, + Add Stock & Backup active)</span>
     <span id="lastUpdated">Last Updated: —</span>
   </div>
 
   <div class="summary" id="summary"></div>
+  <div id="allocContainer"></div>
 
   <div class="controls">
-    <button class="active" onclick="setFilter('ALL', this)">All (13)</button>
-    <button onclick="setFilter('Navratri', this)">Navratna SIP (10)</button>
-    <button onclick="setFilter('Diwali', this)">Diwali Picks (3)</button>
-    <button onclick="simMove(-0.12)">Sim -12% Dip</button>
+    <button class="active" id="tab_ALL" onclick="setFilter('ALL', this)">All</button>
+    <button id="tab_Navratri" onclick="setFilter('Navratri', this)">Navratna SIP</button>
+    <button id="tab_Diwali" onclick="setFilter('Diwali', this)">Diwali Picks</button>
+    <button id="tab_Custom" onclick="setFilter('Custom', this)">My Custom</button>
+    <button onclick="simMove(-0.12)" style="margin-left:auto;">Sim -12% Dip</button>
     <button onclick="simMove(0.15)">Sim +15% Rally</button>
   </div>
 
   <div class="grid" id="grid"></div>
 </div>
 
+<!-- Add Stock Modal -->
+<div class="modal-bg" id="addModal">
+  <div class="modal">
+    <div style="display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid var(--card-border);padding-bottom:8px;margin-bottom:12px;">
+      <strong>+ Naya Stock Add Karein</strong>
+      <button onclick="closeModal('addModal')" style="padding:3px 8px;">✕</button>
+    </div>
+    <div class="form-grid2">
+      <div class="form-row"><label>Stock Name *</label><input id="add_name" placeholder="e.g. Tata Motors" /></div>
+      <div class="form-row"><label>NSE Symbol (Live Fetch ke liye)</label><input id="add_sym" placeholder="e.g. TATAMOTORS.NS" /></div>
+    </div>
+    <div class="form-grid2">
+      <div class="form-row"><label>Category</label>
+        <select id="add_series">
+          <option value="Custom">My Custom</option>
+          <option value="Navratri">Navratri SIP</option>
+          <option value="Diwali">Diwali Pick</option>
+        </select>
+      </div>
+      <div class="form-row"><label>Reco / Base Price (₹) *</label><input type="number" step="0.05" id="add_reco" placeholder="e.g. 850" /></div>
+    </div>
+    <div class="form-grid3">
+      <div class="form-row"><label>Target 1 (₹)</label><input type="number" step="0.05" id="add_t1" placeholder="1000" /></div>
+      <div class="form-row"><label>Target 2 (₹)</label><input type="number" step="0.05" id="add_t2" placeholder="1200" /></div>
+      <div class="form-row"><label>Target 3 (₹)</label><input type="number" step="0.05" id="add_t3" placeholder="1450" /></div>
+    </div>
+    <div class="form-grid2">
+      <div class="form-row"><label>SIP Dip Trigger (%)</label><input type="number" id="add_dip" value="15" /></div>
+      <div class="form-row"><label>SIP Strategy Rule</label><input id="add_rule" value="Har 15% girawat par SIP" /></div>
+    </div>
+    <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:10px;">
+      <button onclick="closeModal('addModal')">Cancel</button>
+      <button class="btn-add" onclick="saveNewStock()">Save Stock</button>
+    </div>
+  </div>
+</div>
+
 <!-- Quick Bulk Edit Modal -->
 <div class="modal-bg" id="bulkModal">
   <div class="modal">
     <div style="display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid var(--card-border);padding-bottom:8px;">
-      <strong>Sabhi 13 Stocks ka CMP Ek Sath Update Karein</strong>
-      <button onclick="closeBulkModal()" style="padding:3px 8px;">✕</button>
+      <strong>Sabhi Stocks ka CMP Ek Sath Update Karein</strong>
+      <button onclick="closeModal('bulkModal')" style="padding:3px 8px;">✕</button>
     </div>
     <div class="bulk-grid" id="bulkList"></div>
     <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:12px;">
-      <button onclick="closeBulkModal()">Cancel</button>
+      <button onclick="closeModal('bulkModal')">Cancel</button>
       <button class="btn-live" onclick="saveBulkPrices()">Save All Prices</button>
+    </div>
+  </div>
+</div>
+
+<!-- Backup & Restore Modal -->
+<div class="modal-bg" id="backupModal">
+  <div class="modal">
+    <div style="display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid var(--card-border);padding-bottom:8px;margin-bottom:12px;">
+      <strong>💾 Portfolio Data Backup & Restore</strong>
+      <button onclick="closeModal('backupModal')" style="padding:3px 8px;">✕</button>
+    </div>
+    <p style="font-size:0.8rem;color:var(--muted);margin-top:0;">Apni saari SIP quantities, buy prices aur custom stocks ka backup file download karein ya Excel (CSV) me export karein.</p>
+    <div style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px;">
+      <button class="btn-live" onclick="downloadBackupJSON()">⬇️ Download Backup (.json)</button>
+      <button class="btn-add" onclick="exportCSV()">📊 Export Excel (.csv)</button>
+    </div>
+    <div style="border-top:1px solid var(--card-border);padding-top:12px;margin-bottom:12px;">
+      <label style="font-size:0.8rem;display:block;margin-bottom:6px;"><b>Restore Backup (.json file chunein):</b></label>
+      <input type="file" accept=".json" onchange="restoreBackupJSON(event)" style="width:100%;" />
+    </div>
+    <div style="border-top:1px solid var(--card-border);padding-top:10px;display:flex;justify-content:space-between;align-items:center;">
+      <button onclick="resetAll()" style="font-size:0.75rem;color:#fca5a5;">⚠️ Reset Default Data</button>
+      <button onclick="closeModal('backupModal')">Close</button>
     </div>
   </div>
 </div>
 
 <script>
 const DEFAULT_STOCKS = [
-  { id: 1, name: "Groww", symbol: "GROWW.NS", series: "Navratri", reco: 205, cmp: 205, targets: [250, 300, 350], dipPct: 15, rule: "Har 15% girawat par 2 bar SIP" },
-  { id: 2, name: "Mangalam Cement", symbol: "MANGLMCEM.NS", series: "Navratri", reco: 975, cmp: 975, targets: [1150, 1450, 1700], dipPct: 15, rule: "Har 15% girawat par 2 bar SIP" },
-  { id: 3, name: "Tilaknagar Ind.", symbol: "TI.NS", series: "Navratri", reco: 515, cmp: 515, targets: [680, 820, 1000], dipPct: 15, rule: "Har 15% girawat par SIP" },
-  { id: 4, name: "Maruti Suzuki", symbol: "MARUTI.NS", series: "Navratri", reco: 11315, cmp: 11315, targets: [13000, 14700, 18000], dipPct: 10, rule: "Har 10% girawat par SIP" },
-  { id: 5, name: "BHEL", symbol: "BHEL.NS", series: "Navratri", reco: 440, cmp: 440, targets: [500, 575, 775], dipPct: 10, rule: "Har 10% girawat par 2 bar SIP" },
-  { id: 6, name: "Urban Company", symbol: "URBANCO.NS", series: "Navratri", reco: 163, cmp: 163, targets: [190, 240, 290], dipPct: 15, rule: "Har 15% girawat par 2 bar SIP" },
-  { id: 7, name: "NMDC Steel", symbol: "NSLNISP.NS", series: "Navratri", reco: 39.65, cmp: 39.65, targets: [50, 60, 70], dipPct: 12, rule: "10-15% girawat par SIP" },
-  { id: 8, name: "Biocon", symbol: "BIOCON.NS", series: "Navratri", reco: 350, cmp: 350, targets: [450, 550, 650], dipPct: 12, rule: "10-15% girawat par SIP" },
-  { id: 9, name: "PFC", symbol: "PFC.NS", series: "Navratri", reco: 342, cmp: 342, targets: [450, 550, 650], dipPct: 12, rule: "10-15% girawat par SIP" },
-  { id: 10, name: "Welspun Living", symbol: "WELSPUNLIV.NS", series: "Navratri", reco: 218, cmp: 218, targets: [275, 330, 400], dipPct: 15, rule: "Har 15% girawat par SIP" },
-  { id: 11, name: "Happy Forgings", symbol: "HAPPYFORGE.NS", series: "Diwali", reco: 1800, cmp: 1800, targets: [2100, 2450, 3200], dipPct: 15, rule: "Har 15% girawat par 2 bar SIP" },
-  { id: 12, name: "CONCOR", symbol: "CONCOR.NS", series: "Diwali", reco: 442, cmp: 442, targets: [530, 580, 650], dipPct: 12, rule: "Girawat par staggered SIP" },
-  { id: 13, name: "Lenskart", symbol: "LENSKART.NS", series: "Diwali", reco: 400, cmp: 400, targets: [480, 560, 650], dipPct: 15, rule: "Girawat par kiston mein jama karein" }
+  { id: 1, name: "Groww", symbol: "GROWW.NS", series: "Navratri", reco: 205, cmp: 205, targets: [250, 300, 350], dipPct: 15, rule: "Har 15% girawat par 2 bar SIP", note: "" },
+  { id: 2, name: "Mangalam Cement", symbol: "MANGLMCEM.NS", series: "Navratri", reco: 975, cmp: 975, targets: [1150, 1450, 1700], dipPct: 15, rule: "Har 15% girawat par 2 bar SIP", note: "" },
+  { id: 3, name: "Tilaknagar Ind.", symbol: "TI.NS", series: "Navratri", reco: 515, cmp: 515, targets: [680, 820, 1000], dipPct: 15, rule: "Har 15% girawat par SIP", note: "" },
+  { id: 4, name: "Maruti Suzuki", symbol: "MARUTI.NS", series: "Navratri", reco: 11315, cmp: 11315, targets: [13000, 14700, 18000], dipPct: 10, rule: "Har 10% girawat par SIP", note: "" },
+  { id: 5, name: "BHEL", symbol: "BHEL.NS", series: "Navratri", reco: 440, cmp: 440, targets: [500, 575, 775], dipPct: 10, rule: "Har 10% girawat par 2 bar SIP", note: "" },
+  { id: 6, name: "Urban Company", symbol: "URBANCO.NS", series: "Navratri", reco: 163, cmp: 163, targets: [190, 240, 290], dipPct: 15, rule: "Har 15% girawat par 2 bar SIP", note: "" },
+  { id: 7, name: "NMDC Steel", symbol: "NSLNISP.NS", series: "Navratri", reco: 39.65, cmp: 39.65, targets: [50, 60, 70], dipPct: 12, rule: "10-15% girawat par SIP", note: "" },
+  { id: 8, name: "Biocon", symbol: "BIOCON.NS", series: "Navratri", reco: 350, cmp: 350, targets: [450, 550, 650], dipPct: 12, rule: "10-15% girawat par SIP", note: "" },
+  { id: 9, name: "PFC", symbol: "PFC.NS", series: "Navratri", reco: 342, cmp: 342, targets: [450, 550, 650], dipPct: 12, rule: "10-15% girawat par SIP", note: "" },
+  { id: 10, name: "Welspun Living", symbol: "WELSPUNLIV.NS", series: "Navratri", reco: 218, cmp: 218, targets: [275, 330, 400], dipPct: 15, rule: "Har 15% girawat par SIP", note: "" },
+  { id: 11, name: "Happy Forgings", symbol: "HAPPYFORGE.NS", series: "Diwali", reco: 1800, cmp: 1800, targets: [2100, 2450, 3200], dipPct: 15, rule: "Har 15% girawat par 2 bar SIP", note: "" },
+  { id: 12, name: "CONCOR", symbol: "CONCOR.NS", series: "Diwali", reco: 442, cmp: 442, targets: [530, 580, 650], dipPct: 12, rule: "Girawat par staggered SIP", note: "" },
+  { id: 13, name: "Lenskart", symbol: "LENSKART.NS", series: "Diwali", reco: 400, cmp: 400, targets: [480, 560, 650], dipPct: 15, rule: "Girawat par kiston mein jama karein", note: "" }
 ];
 
-let stocks = JSON.parse(localStorage.getItem("singhvi_sip_2026_v2")) || DEFAULT_STOCKS.map(s => ({
+const STORAGE_KEY = "singhvi_sip_2026_pro_v1";
+let stocks = JSON.parse(localStorage.getItem(STORAGE_KEY)) || JSON.parse(localStorage.getItem("singhvi_sip_2026_v2")) || DEFAULT_STOCKS.map(s => ({
   ...s,
-  tranches: [{ qty: 0, price: s.reco }, { qty: 0, price: +(s.reco * (1 - s.dipPct/100)).toFixed(2) }, { qty: 0, price: +(s.reco * (1 - 2*s.dipPct/100)).toFixed(2) }],
+  tranches: [
+    { qty: 0, price: s.reco },
+    { qty: 0, price: +(s.reco * (1 - s.dipPct/100)).toFixed(2) },
+    { qty: 0, price: +(s.reco * (1 - 2*s.dipPct/100)).toFixed(2) }
+  ],
   open: false
 }));
 let currentFilter = "ALL";
 
 function save(updateTime = false) {
-  localStorage.setItem("singhvi_sip_2026_v2", JSON.stringify(stocks));
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(stocks));
   if (updateTime) {
     const now = new Date().toLocaleTimeString("en-IN", { hour: "2-digit", minute: "2-digit", second: "2-digit" });
     localStorage.setItem("singhvi_sip_last_sync", now);
@@ -148,7 +228,66 @@ function save(updateTime = false) {
   }
 }
 
+function openModal(id) { document.getElementById(id).classList.add("open"); }
+function closeModal(id) { document.getElementById(id).classList.remove("open"); }
+
+function openAddModal() { openModal("addModal"); }
+
+function saveNewStock() {
+  const name = document.getElementById("add_name").value.trim();
+  const reco = parseFloat(document.getElementById("add_reco").value);
+  if (!name || isNaN(reco) || reco <= 0) {
+    alert("Kripya Stock Name aur sahi Reco Price dalein.");
+    return;
+  }
+  let sym = document.getElementById("add_sym").value.trim().toUpperCase();
+  if (sym && !sym.includes(".")) sym += ".NS";
+  const series = document.getElementById("add_series").value;
+  const dipPct = parseFloat(document.getElementById("add_dip").value) || 15;
+  const t1 = parseFloat(document.getElementById("add_t1").value) || +(reco * 1.2).toFixed(0);
+  const t2 = parseFloat(document.getElementById("add_t2").value) || +(reco * 1.4).toFixed(0);
+  const t3 = parseFloat(document.getElementById("add_t3").value) || +(reco * 1.65).toFixed(0);
+  const rule = document.getElementById("add_rule").value.trim() || `Har ${dipPct}% girawat par SIP`;
+
+  const newStock = {
+    id: Date.now(),
+    name,
+    symbol: sym || "CUSTOM",
+    series,
+    reco,
+    cmp: reco,
+    targets: [t1, t2, t3],
+    dipPct,
+    rule,
+    note: "",
+    tranches: [
+      { qty: 0, price: reco },
+      { qty: 0, price: +(reco * (1 - dipPct/100)).toFixed(2) },
+      { qty: 0, price: +(reco * (1 - 2*dipPct/100)).toFixed(2) }
+    ],
+    open: true
+  };
+  stocks.unshift(newStock);
+  save(true);
+  closeModal("addModal");
+  document.getElementById("add_name").value = "";
+  document.getElementById("add_sym").value = "";
+  document.getElementById("add_reco").value = "";
+  render();
+  document.getElementById("syncStatus").innerHTML = `<span class="green">✅ Naya stock "${name}" add ho gaya!</span>`;
+}
+
+function deleteStock(id) {
+  const s = stocks.find(x => x.id === id);
+  if (s && confirm(`Kya aap "${s.name}" ko tracker se hatana chahte hain?`)) {
+    stocks = stocks.filter(x => x.id !== id);
+    save(true);
+    render();
+  }
+}
+
 async function fetchYahooQuote(symbol) {
+  if (!symbol || symbol === "CUSTOM") return null;
   const targetUrl = `https://query1.finance.yahoo.com/v8/finance/chart/${encodeURIComponent(symbol)}?interval=1d&range=1d`;
   const proxies = [
     `https://api.allorigins.win/raw?url=${encodeURIComponent(targetUrl)}`,
@@ -178,7 +317,7 @@ async function fetchSinglePrice(id) {
     render();
     statusEl.innerHTML = `<span class="green">✅ ${s.name} updated: ₹${price}</span>`;
   } else {
-    statusEl.innerHTML = `<span style="color:var(--amber)">⚠️ ${s.name} ka live price nahi mil saka (Offline ya symbol unlisted). Manual CMP dalein.</span>`;
+    statusEl.innerHTML = `<span style="color:var(--amber)">⚠️ ${s.name} ka live price nahi mil saka. Manual CMP dalein.</span>`;
   }
 }
 
@@ -186,7 +325,7 @@ async function fetchAllLivePrices() {
   const btn = document.getElementById("liveBtn");
   const statusEl = document.getElementById("syncStatus");
   btn.disabled = true;
-  btn.innerText = "⏳ Fetching Live...";
+  btn.innerText = "⏳ Fetching...";
   statusEl.innerHTML = `<span style="color:var(--accent)">⏳ NSE/BSE se live prices laaye ja rahe hain...</span>`;
 
   let updatedCount = 0;
@@ -199,14 +338,14 @@ async function fetchAllLivePrices() {
   }));
 
   btn.disabled = false;
-  btn.innerText = "🔄 Update Live Prices";
+  btn.innerText = "🔄 Live Prices";
 
   if (updatedCount > 0) {
     save(true);
     render();
     statusEl.innerHTML = `<span class="green">✅ ${updatedCount}/${stocks.length} stocks ke live NSE prices update ho gaye!</span>`;
   } else {
-    statusEl.innerHTML = `<span style="color:var(--amber)">⚠️ Live network/CORS blocked hai. Aap <b>"⚡ Quick Edit All"</b> button se ek sath sabhi prices update kar sakte hain.</span>`;
+    statusEl.innerHTML = `<span style="color:var(--amber)">⚠️ Live feed blocked/offline hai. <b>"⚡ Quick Edit"</b> se prices update karein.</span>`;
   }
 }
 
@@ -215,11 +354,7 @@ function openBulkModal() {
     <div><b>${s.name}</b> <span style="font-size:0.72rem;color:var(--muted)">(Reco ₹${s.reco})</span></div>
     <input type="number" step="0.05" id="bulk_in_${s.id}" value="${s.cmp}" />
   `).join("");
-  document.getElementById("bulkModal").classList.add("open");
-}
-
-function closeBulkModal() {
-  document.getElementById("bulkModal").classList.remove("open");
+  openModal("bulkModal");
 }
 
 function saveBulkPrices() {
@@ -229,8 +364,58 @@ function saveBulkPrices() {
   });
   save(true);
   render();
-  closeBulkModal();
-  document.getElementById("syncStatus").innerHTML = `<span class="green">✅ Sabhi 13 stocks ke CMP update aur save ho gaye!</span>`;
+  closeModal("bulkModal");
+  document.getElementById("syncStatus").innerHTML = `<span class="green">✅ Sabhi stocks ke CMP update aur save ho gaye!</span>`;
+}
+
+function openBackupModal() { openModal("backupModal"); }
+
+function downloadBackupJSON() {
+  const blob = new Blob([JSON.stringify(stocks, null, 2)], { type: "application/json" });
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = `Singhvi_SIP_Backup_${new Date().toISOString().slice(0,10)}.json`;
+  a.click();
+}
+
+function restoreBackupJSON(event) {
+  const file = event.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = function(e) {
+    try {
+      const parsed = JSON.parse(e.target.result);
+      if (Array.isArray(parsed) && parsed.length > 0) {
+        stocks = parsed;
+        save(true);
+        render();
+        closeModal("backupModal");
+        document.getElementById("syncStatus").innerHTML = `<span class="green">✅ Backup successfully restore ho gaya!</span>`;
+      } else {
+        alert("Invalid backup file.");
+      }
+    } catch (err) {
+      alert("File read karne me error aaya.");
+    }
+  };
+  reader.readAsText(file);
+}
+
+function exportCSV() {
+  const headers = ["Stock Name", "Symbol", "Category", "Reco Price", "Live CMP", "T1", "T2", "T3", "Total Qty", "Avg Buy Price", "Invested", "Current Value", "P&L", "Notes"];
+  const rows = stocks.map(s => {
+    const qty = s.tranches.reduce((a,b) => a + (b.qty||0), 0);
+    const inv = s.tranches.reduce((a,b) => a + (b.qty||0)*(b.price||0), 0);
+    const cur = qty * s.cmp;
+    const avg = qty > 0 ? (inv / qty).toFixed(2) : 0;
+    return [s.name, s.symbol, s.series, s.reco, s.cmp, s.targets[0], s.targets[1], s.targets[2], qty, avg, inv.toFixed(2), cur.toFixed(2), (cur - inv).toFixed(2), `"${(s.note||"").replace(/"/g,'""')}"`].join(",");
+  });
+  const csv = [headers.join(","), ...rows].join("\n");
+  const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = `Singhvi_SIP_Portfolio_${new Date().toISOString().slice(0,10)}.csv`;
+  a.click();
 }
 
 function setFilter(f, btn) {
@@ -260,9 +445,14 @@ function updateTranche(id, idx, field, val) {
   if (s) { s.tranches[idx][field] = parseFloat(val) || 0; save(); render(); }
 }
 
+function updateNote(id, val) {
+  const s = stocks.find(x => x.id === id);
+  if (s) { s.note = val; save(); }
+}
+
 function resetAll() {
-  if (confirm("Sabhi custom CMP aur SIP quantity reset karein?")) {
-    localStorage.removeItem("singhvi_sip_2026_v2");
+  if (confirm("Sabhi custom changes aur SIP quantity reset karein?")) {
+    localStorage.removeItem(STORAGE_KEY);
     localStorage.removeItem("singhvi_sip_last_sync");
     location.reload();
   }
@@ -272,15 +462,28 @@ function render() {
   const savedSync = localStorage.getItem("singhvi_sip_last_sync");
   if (savedSync) document.getElementById("lastUpdated").innerText = "Last Updated: " + savedSync;
 
+  document.getElementById("tab_ALL").innerText = `All (${stocks.length})`;
+  document.getElementById("tab_Navratri").innerText = `Navratna (${stocks.filter(s=>s.series==='Navratri').length})`;
+  document.getElementById("tab_Diwali").innerText = `Diwali (${stocks.filter(s=>s.series==='Diwali').length})`;
+  document.getElementById("tab_Custom").innerText = `Custom (${stocks.filter(s=>s.series==='Custom').length})`;
+
   let totalInv = 0, totalCur = 0, dipAlerts = 0;
+  const allocItems = [];
+  const palette = ["#38bdf8", "#22c55e", "#f59e0b", "#a855f7", "#ec4899", "#14b8a6", "#f97316", "#6366f1"];
+
   stocks.forEach(s => {
     const chg = ((s.cmp - s.reco) / s.reco) * 100;
     if (chg <= -s.dipPct) dipAlerts++;
+    let sInv = 0, sCur = 0;
     s.tranches.forEach(t => {
-      totalInv += (t.qty || 0) * (t.price || 0);
-      totalCur += (t.qty || 0) * (s.cmp || 0);
+      sInv += (t.qty || 0) * (t.price || 0);
+      sCur += (t.qty || 0) * (s.cmp || 0);
     });
+    totalInv += sInv;
+    totalCur += sCur;
+    if (sInv > 0) allocItems.push({ name: s.name, inv: sInv });
   });
+
   const pnl = totalCur - totalInv;
   const pnlPct = totalInv > 0 ? ((pnl / totalInv) * 100).toFixed(2) : "0.00";
 
@@ -291,6 +494,26 @@ function render() {
     <div class="stat"><div class="stat-label">SIP Dip Triggers</div><div class="stat-val" style="color:var(--amber)">${dipAlerts} Stocks</div></div>
   `;
 
+  if (allocItems.length > 0) {
+    allocItems.sort((a,b) => b.inv - a.inv);
+    document.getElementById("allocContainer").innerHTML = `
+      <div class="alloc-bar-wrap">
+        <div style="font-size:0.75rem;color:var(--muted);display:flex;justify-content:space-between;">
+          <span><b>Portfolio Allocation</b> (Invested Capital Split)</span>
+          <span>${allocItems.length} Active Holdings</span>
+        </div>
+        <div class="alloc-bar">
+          ${allocItems.map((it, idx) => `<div title="${it.name}: ₹${it.inv.toLocaleString('en-IN')}" style="width:${(it.inv/totalInv)*100}%;background:${palette[idx % palette.length]};"></div>`).join("")}
+        </div>
+        <div class="alloc-legend">
+          ${allocItems.map((it, idx) => `<span><b style="color:${palette[idx % palette.length]}">●</b> ${it.name} (${((it.inv/totalInv)*100).toFixed(1)}%)</span>`).join("")}
+        </div>
+      </div>
+    `;
+  } else {
+    document.getElementById("allocContainer").innerHTML = "";
+  }
+
   const filtered = currentFilter === "ALL" ? stocks : stocks.filter(s => s.series === currentFilter);
   document.getElementById("grid").innerHTML = filtered.map(s => {
     const chgPct = (((s.cmp - s.reco) / s.reco) * 100).toFixed(1);
@@ -298,15 +521,24 @@ function render() {
     const totQty = s.tranches.reduce((a, b) => a + (b.qty || 0), 0);
     const totCost = s.tranches.reduce((a, b) => a + (b.qty || 0) * (b.price || 0), 0);
     const avgPrice = totQty > 0 ? (totCost / totQty).toFixed(2) : "-";
+    const maxTarget = s.targets[s.targets.length - 1] || s.reco * 1.5;
+    const upsidePct = s.cmp > 0 ? (((maxTarget - s.cmp) / s.cmp) * 100).toFixed(0) : 0;
+    const progress = Math.max(0, Math.min(100, ((s.cmp - s.reco * 0.7) / (maxTarget - s.reco * 0.7)) * 100));
+
+    const dip1 = +(s.reco * (1 - s.dipPct/100)).toFixed(1);
+    const dip2 = +(s.reco * (1 - (2 * s.dipPct)/100)).toFixed(1);
 
     return `
       <div class="card">
         <div class="card-top">
           <div>
             <div class="stock-name">${s.name} <span class="symbol-tag">${s.symbol}</span></div>
-            <div style="font-size:0.75rem;color:var(--muted)">Reco: ₹${s.reco} • <span class="${chgPct >= 0 ? 'green' : 'red'}">${chgPct >= 0 ? '+' : ''}${chgPct}%</span></div>
+            <div style="font-size:0.75rem;color:var(--muted)">Reco: ₹${s.reco} • <span class="${chgPct >= 0 ? 'green' : 'red'}">${chgPct >= 0 ? '+' : ''}${chgPct}%</span> • Max Upside: <b class="green">+${upsidePct}%</b></div>
           </div>
-          <span class="badge ${s.series === 'Diwali' ? 'diwali' : ''}">${s.series}</span>
+          <div style="display:flex;gap:5px;align-items:center;">
+            <span class="badge ${s.series === 'Diwali' ? 'diwali' : (s.series === 'Custom' ? 'custom' : '')}">${s.series}</span>
+            <button onclick="deleteStock(${s.id})" title="Delete stock" style="padding:2px 6px;font-size:0.7rem;color:#94a3b8;border:none;background:transparent;">✕</button>
+          </div>
         </div>
 
         <div class="prices">
@@ -318,9 +550,16 @@ function render() {
             </div>
           </div>
           <div>
-            <span style="color:var(--muted);font-size:0.72rem">SIP Buy Zone (-${s.dipPct}%)</span>
-            <div style="font-weight:700;margin-top:8px;color:var(--amber)">₹${(s.reco * (1 - s.dipPct/100)).toFixed(1)}</div>
+            <span style="color:var(--muted);font-size:0.72rem">Target Progress</span>
+            <div style="font-size:0.76rem;font-weight:700;margin-top:4px;color:var(--green)">Goal: ₹${maxTarget}</div>
+            <div class="prog-wrap"><div class="prog-fill" style="width:${progress}%"></div></div>
           </div>
+        </div>
+
+        <div class="dip-levels">
+          <div><span style="color:var(--muted)">1st Buy</span><br><b>₹${s.reco}</b></div>
+          <div><span style="color:var(--amber)">Dip 1 (-${s.dipPct}%)</span><br><b>₹${dip1}</b></div>
+          <div><span style="color:var(--amber)">Dip 2 (-${s.dipPct*2}%)</span><br><b>₹${dip2}</b></div>
         </div>
 
         ${isDip ? `<div class="alert-dip">⚡ SIP Trigger Active: ${s.rule}</div>` : `<div style="font-size:0.74rem;color:var(--muted)">Rule: ${s.rule}</div>`}
@@ -344,6 +583,7 @@ function render() {
                   <input type="number" step="0.05" value="${t.price}" placeholder="Price" onchange="updateTranche(${s.id}, ${idx}, 'price', this.value)" />
                 </div>
               `).join("")}
+              <input class="note-input" type="text" value="${(s.note||'').replace(/"/g,'&quot;')}" placeholder="📝 Personal note (e.g., Zerodha, buy date...)" onchange="updateNote(${s.id}, this.value)" />
             </div>
           ` : ''}
         </div>

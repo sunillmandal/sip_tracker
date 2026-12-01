@@ -40,7 +40,10 @@
     .btn-sec { background: #1e293b; border-color: #475569; color: #e2e8f0; }
     .btn-yt { display: inline-flex; align-items: center; gap: 4px; background: #dc262622; border: 1px solid #ef444466; color: #fca5a5; text-decoration: none; padding: 3px 8px; border-radius: 6px; font-size: 0.72rem; font-weight: 600; transition: 0.15s; }
     .btn-yt:hover { background: #dc262644; border-color: #ef4444; color: #fff; }
-    .status-bar { font-size: 0.78rem; color: var(--muted); margin-bottom: 12px; display: flex; justify-content: space-between; flex-wrap: wrap; gap: 6px; background: #1e293b88; padding: 8px 12px; border-radius: 8px; border: 1px solid var(--card-border); }
+    .status-bar { font-size: 0.78rem; color: var(--muted); margin-bottom: 12px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; background: #1e293b88; padding: 8px 12px; border-radius: 8px; border: 1px solid var(--card-border); }
+    .market-pill { display: inline-flex; align-items: center; gap: 5px; padding: 3px 8px; border-radius: 999px; font-size: 0.72rem; font-weight: 700; }
+    .market-open { background: #16a34a33; color: #4ade80; border: 1px solid #22c55e66; }
+    .market-closed { background: #64748b33; color: #cbd5e1; border: 1px solid #64748b66; }
     .summary { display: grid; grid-template-columns: repeat(auto-fit, minmax(145px, 1fr)); gap: 10px; margin-bottom: 14px; }
     .stat { background: var(--card); border: 1px solid var(--card-border); border-radius: 10px; padding: 10px 12px; }
     .stat-label { font-size: 0.72rem; color: var(--muted); text-transform: uppercase; }
@@ -89,10 +92,10 @@
   <header>
     <div>
       <h1>Anil Singhvi SIP Tracker 2026 <span style="font-size:0.7rem;background:#38bdf822;color:#38bdf8;padding:2px 6px;border-radius:6px;">PRO</span></h1>
-      <div class="subtitle">Recommend Date, Reco Price, Zee Business Video Links & Live SIP Tracker</div>
+      <div class="subtitle">Auto 5-Min Live Sync (9:15 AM – 3:30 PM IST) & Official Close Price</div>
     </div>
     <div class="header-actions">
-      <button id="liveBtn" class="btn-live" onclick="fetchAllLivePrices()">🔄 Live Prices</button>
+      <button id="liveBtn" class="btn-live" onclick="fetchAllLivePrices(false)">🔄 Sync Now</button>
       <button class="btn-add" onclick="openAddModal()">+ Add Stock</button>
       <button class="btn-sec" onclick="openBulkModal()">⚡ Edit All / Links</button>
       <button class="btn-sec" onclick="openBackupModal()">💾 Backup</button>
@@ -100,8 +103,14 @@
   </header>
 
   <div class="status-bar">
-    <span id="syncStatus">Status: Ready (Video Links + Reco Date + Live Fetch active)</span>
-    <span id="lastUpdated">Last Updated: —</span>
+    <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+      <span id="marketBadge" class="market-pill market-closed">⚪ Checking Market...</span>
+      <span id="syncStatus">Status: Ready</span>
+    </div>
+    <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+      <span id="nextSyncTimer" style="color:var(--accent);font-weight:600;"></span>
+      <span id="lastUpdated">Last Updated: —</span>
+    </div>
   </div>
 
   <div class="summary" id="summary"></div>
@@ -151,7 +160,7 @@
       <div class="form-row"><label>SIP Strategy Rule</label><input id="add_rule" value="Har 15% girawat par SIP" /></div>
     </div>
     <div class="form-row">
-      <label>▶️ Video Link (YouTube URL - Optional, khali chhodne par auto-search link banega)</label>
+      <label>▶️ Video Link (YouTube URL - Optional)</label>
       <input type="url" id="add_video" placeholder="https://www.youtube.com/watch?v=..." />
     </div>
     <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:10px;">
@@ -219,8 +228,8 @@ const DEFAULT_STOCKS = [
   { id: 13, name: "Lenskart", symbol: "LENSKART.NS", series: "Diwali", recoDate: "2026-11-06", reco: 400, cmp: 400, targets: [480, 560, 650], dipPct: 15, rule: "Girawat par kiston mein jama karein", videoUrl: "https://www.youtube.com/results?search_query=Anil+Singhvi+Lenskart+Diwali+Pick+Zee+Business", note: "" }
 ];
 
-const STORAGE_KEY = "singhvi_sip_2026_pro_v3";
-let rawSaved = JSON.parse(localStorage.getItem(STORAGE_KEY)) || JSON.parse(localStorage.getItem("singhvi_sip_2026_pro_v2")) || JSON.parse(localStorage.getItem("singhvi_sip_2026_pro_v1"));
+const STORAGE_KEY = "singhvi_sip_2026_pro_v4";
+let rawSaved = JSON.parse(localStorage.getItem(STORAGE_KEY)) || JSON.parse(localStorage.getItem("singhvi_sip_2026_pro_v3")) || JSON.parse(localStorage.getItem("singhvi_sip_2026_pro_v2"));
 
 let stocks = rawSaved ? rawSaved.map(s => {
   const def = DEFAULT_STOCKS.find(d => d.id === s.id);
@@ -241,6 +250,37 @@ let stocks = rawSaved ? rawSaved.map(s => {
   open: false
 }));
 let currentFilter = "ALL";
+let countdownSec = 300; // 5 minutes = 300 seconds
+
+// Check Indian Stock Market Hours (Mon-Fri, 9:15 AM to 3:30 PM IST)
+function getISTMarketState() {
+  const now = new Date();
+  const utcMs = now.getTime() + (now.getTimezoneOffset() * 60000);
+  const ist = new Date(utcMs + (5.5 * 3600000));
+  const day = ist.getDay(); // 0=Sun, 6=Sat
+  const mins = ist.getHours() * 60 + ist.getMinutes();
+  const isWeekday = day >= 1 && day <= 5;
+  const isOpen = isWeekday && mins >= (9 * 60 + 15) && mins <= (15 * 60 + 30);
+  const dateKey = ist.toISOString().slice(0, 10);
+  return { isOpen, isWeekday, mins, dateKey, ist };
+}
+
+function updateMarketUI() {
+  const m = getISTMarketState();
+  const badge = document.getElementById("marketBadge");
+  const timerEl = document.getElementById("nextSyncTimer");
+  if (m.isOpen) {
+    badge.className = "market-pill market-open";
+    badge.innerText = "🟢 Market LIVE (9:15–3:30 IST)";
+    const mm = String(Math.floor(countdownSec / 60)).padStart(2, "0");
+    const ss = String(countdownSec % 60).padStart(2, "0");
+    timerEl.innerText = `Next 5m Sync: ${mm}:${ss}`;
+  } else {
+    badge.className = "market-pill market-closed";
+    badge.innerText = "🔒 Market Closed (Official Close Price)";
+    timerEl.innerText = "Auto-sync: 9:15 AM IST par chalu hoga";
+  }
+}
 
 function formatDateIN(iso) {
   if (!iso) return "—";
@@ -254,9 +294,11 @@ function formatDateIN(iso) {
 function save(updateTime = false) {
   localStorage.setItem(STORAGE_KEY, JSON.stringify(stocks));
   if (updateTime) {
-    const now = new Date().toLocaleTimeString("en-IN", { hour: "2-digit", minute: "2-digit", second: "2-digit" });
-    localStorage.setItem("singhvi_sip_last_sync", now);
-    document.getElementById("lastUpdated").innerText = "Last Updated: " + now;
+    const m = getISTMarketState();
+    const label = m.isOpen ? "Live" : "Close";
+    const nowStr = new Date().toLocaleTimeString("en-IN", { hour: "2-digit", minute: "2-digit", second: "2-digit" }) + ` (${label})`;
+    localStorage.setItem("singhvi_sip_last_sync", nowStr);
+    document.getElementById("lastUpdated").innerText = "Last Sync: " + nowStr;
   }
 }
 
@@ -315,7 +357,7 @@ function saveNewStock() {
   document.getElementById("add_reco").value = "";
   document.getElementById("add_video").value = "";
   render();
-  document.getElementById("syncStatus").innerHTML = `<span class="green">✅ "${name}" video link ke saath add ho gaya!</span>`;
+  document.getElementById("syncStatus").innerHTML = `<span class="green">✅ "${name}" add ho gaya!</span>`;
 }
 
 function deleteStock(id) {
@@ -339,7 +381,8 @@ async function fetchYahooQuote(symbol) {
       const res = await fetch(url, { cache: "no-store" });
       if (!res.ok) continue;
       const data = await res.json();
-      const price = data?.chart?.result?.[0]?.meta?.regularMarketPrice;
+      const meta = data?.chart?.result?.[0]?.meta;
+      const price = meta?.regularMarketPrice ?? meta?.previousClose;
       if (price && !isNaN(price)) return +Number(price).toFixed(2);
     } catch (e) {}
   }
@@ -350,7 +393,7 @@ async function fetchSinglePrice(id) {
   const s = stocks.find(x => x.id === id);
   if (!s) return;
   const statusEl = document.getElementById("syncStatus");
-  statusEl.innerHTML = `<span style="color:var(--accent)">⏳ ${s.name} (${s.symbol}) ka live price fetch ho raha hai...</span>`;
+  statusEl.innerHTML = `<span style="color:var(--accent)">⏳ ${s.name} price fetch ho raha hai...</span>`;
   const price = await fetchYahooQuote(s.symbol);
   if (price !== null) {
     s.cmp = price;
@@ -358,16 +401,17 @@ async function fetchSinglePrice(id) {
     render();
     statusEl.innerHTML = `<span class="green">✅ ${s.name} updated: ₹${price}</span>`;
   } else {
-    statusEl.innerHTML = `<span style="color:var(--amber)">⚠️ ${s.name} ka live price nahi mil saka. Manual CMP dalein.</span>`;
+    statusEl.innerHTML = `<span style="color:var(--amber)">⚠️ ${s.name} ka price fetch nahi ho saka. Manual CMP dalein.</span>`;
   }
 }
 
-async function fetchAllLivePrices() {
+async function fetchAllLivePrices(isAuto = false) {
   const btn = document.getElementById("liveBtn");
   const statusEl = document.getElementById("syncStatus");
+  const m = getISTMarketState();
   btn.disabled = true;
-  btn.innerText = "⏳ Fetching...";
-  statusEl.innerHTML = `<span style="color:var(--accent)">⏳ NSE/BSE se live prices laaye ja rahe hain...</span>`;
+  btn.innerText = "⏳ Syncing...";
+  statusEl.innerHTML = `<span style="color:var(--accent)">⏳ ${m.isOpen ? 'Live market' : 'Closing'} prices fetch ho rahe hain...</span>`;
 
   let updatedCount = 0;
   await Promise.all(stocks.map(async (s) => {
@@ -379,16 +423,41 @@ async function fetchAllLivePrices() {
   }));
 
   btn.disabled = false;
-  btn.innerText = "🔄 Live Prices";
+  btn.innerText = "🔄 Sync Now";
+  countdownSec = 300;
 
   if (updatedCount > 0) {
     save(true);
     render();
-    statusEl.innerHTML = `<span class="green">✅ ${updatedCount}/${stocks.length} stocks ke live NSE prices update ho gaye!</span>`;
-  } else {
+    const modeTag = m.isOpen ? "Live Market Price" : "Market Close Price";
+    statusEl.innerHTML = `<span class="green">✅ ${updatedCount}/${stocks.length} stocks (${modeTag}) updated!</span>`;
+  } else if (!isAuto) {
     statusEl.innerHTML = `<span style="color:var(--amber)">⚠️ Live feed blocked/offline hai. <b>"⚡ Edit All / Links"</b> se update karein.</span>`;
   }
 }
+
+// Auto 5-Minute Scheduler (9:15 AM to 3:30 PM IST + Final Close Sync after 3:30 PM)
+setInterval(() => {
+  const m = getISTMarketState();
+  if (m.isOpen) {
+    countdownSec--;
+    if (countdownSec <= 0) {
+      countdownSec = 300;
+      fetchAllLivePrices(true);
+    }
+  } else {
+    countdownSec = 300;
+    // After 3:31 PM on weekdays, sync official closing price once if not synced yet today
+    if (m.isWeekday && m.mins > (15 * 60 + 31)) {
+      const closeSyncKey = "singhvi_close_synced_" + m.dateKey;
+      if (!localStorage.getItem(closeSyncKey)) {
+        localStorage.setItem(closeSyncKey, "1");
+        fetchAllLivePrices(true);
+      }
+    }
+  }
+  updateMarketUI();
+}, 1000);
 
 function openBulkModal() {
   document.getElementById("bulkList").innerHTML = stocks.map(s => `
@@ -415,7 +484,7 @@ function saveBulkPrices() {
   save(true);
   render();
   closeModal("bulkModal");
-  document.getElementById("syncStatus").innerHTML = `<span class="green">✅ Sabhi stocks ke Dates, Prices aur Video Links save ho gaye!</span>`;
+  document.getElementById("syncStatus").innerHTML = `<span class="green">✅ Sabhi changes save ho gaye!</span>`;
 }
 
 function openBackupModal() { openModal("backupModal"); }
@@ -452,7 +521,7 @@ function restoreBackupJSON(event) {
 }
 
 function exportCSV() {
-  const headers = ["Stock Name", "Symbol", "Category", "Recommend Date", "Reco Day Price", "Live CMP", "Since Reco %", "T1", "T2", "T3", "Total Qty", "Avg Buy Price", "Invested", "Current Value", "P&L", "Video Link", "Notes"];
+  const headers = ["Stock Name", "Symbol", "Category", "Recommend Date", "Reco Day Price", "Current/Close CMP", "Since Reco %", "T1", "T2", "T3", "Total Qty", "Avg Buy Price", "Invested", "Current Value", "P&L", "Video Link", "Notes"];
   const rows = stocks.map(s => {
     const qty = s.tranches.reduce((a,b) => a + (b.qty||0), 0);
     const inv = s.tranches.reduce((a,b) => a + (b.qty||0)*(b.price||0), 0);
@@ -504,15 +573,18 @@ function updateNote(id, val) {
 function resetAll() {
   if (confirm("Sabhi custom changes aur SIP quantity reset karein?")) {
     localStorage.removeItem(STORAGE_KEY);
-    localStorage.removeItem("singhvi_sip_2026_pro_v2");
     localStorage.removeItem("singhvi_sip_last_sync");
     location.reload();
   }
 }
 
 function render() {
+  updateMarketUI();
   const savedSync = localStorage.getItem("singhvi_sip_last_sync");
-  if (savedSync) document.getElementById("lastUpdated").innerText = "Last Updated: " + savedSync;
+  if (savedSync) document.getElementById("lastUpdated").innerText = "Last Sync: " + savedSync;
+
+  const m = getISTMarketState();
+  const cmpLabel = m.isOpen ? "Live CMP (₹)" : "Close CMP (₹)";
 
   document.getElementById("tab_ALL").innerText = `All (${stocks.length})`;
   document.getElementById("tab_Navratri").innerText = `Navratna (${stocks.filter(s=>s.series==='Navratri').length})`;
@@ -602,10 +674,10 @@ function render() {
 
         <div class="prices">
           <div>
-            <span style="color:var(--muted);font-size:0.72rem">Live CMP (₹)</span>
+            <span style="color:var(--muted);font-size:0.72rem">${cmpLabel}</span>
             <div class="cmp-row">
               <input class="cmp-input" type="number" step="0.05" value="${s.cmp}" onchange="updateCmp(${s.id}, this.value)" />
-              <button class="mini-refresh" title="Fetch live price" onclick="fetchSinglePrice(${s.id})">↻</button>
+              <button class="mini-refresh" title="Fetch price" onclick="fetchSinglePrice(${s.id})">↻</button>
             </div>
           </div>
           <div>
@@ -651,7 +723,9 @@ function render() {
   }).join("");
 }
 
+// Initial render + immediate sync on open
 render();
+fetchAllLivePrices(true);
 </script>
 </body>
 </html>

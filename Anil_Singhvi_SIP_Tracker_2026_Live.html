@@ -1,0 +1,358 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#0f172a" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Singhvi SIP" />
+  <title>Anil Singhvi SIP Tracker 2026</title>
+  <link rel="manifest" href="data:application/manifest+json;base64,eyJuYW1lIjoiQW5pbCBTaW5naHZpIFNJUCBUcmFja2VyIDIwMjYiLCJzaG9ydF9uYW1lIjoiU2luZ2h2aSBTSVAiLCJzdGFydF91cmwiOiIuIiwiZGlzcGxheSI6InN0YW5kYWxvbmUiLCJiYWNrZ3JvdW5kX2NvbG9yIjoiIzBmMTcyYSIsInRoZW1lX2NvbG9yIjoiIzBmMTcyYSJ9" />
+  <style>
+    :root {
+      --bg: #0f172a;
+      --card: #1e293b;
+      --card-border: #334155;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --green: #22c55e;
+      --amber: #f59e0b;
+      --red: #ef4444;
+    }
+    * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    body { margin: 0; background: var(--bg); color: var(--text); padding: 14px; padding-bottom: 40px; }
+    .container { max-width: 920px; margin: 0 auto; }
+    header { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 14px; border-bottom: 1px solid var(--card-border); padding-bottom: 12px; }
+    h1 { font-size: 1.25rem; margin: 0; color: var(--accent); }
+    .subtitle { font-size: 0.78rem; color: var(--muted); margin-top: 2px; }
+    .header-actions { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+    .controls { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
+    button, select, input { background: var(--card); color: var(--text); border: 1px solid var(--card-border); border-radius: 8px; padding: 7px 11px; font-size: 0.85rem; }
+    button { cursor: pointer; font-weight: 600; transition: 0.15s; }
+    button:hover { border-color: var(--accent); }
+    button.active { background: var(--accent); color: #0f172a; border-color: var(--accent); }
+    .btn-live { background: #16a34a; border-color: #22c55e; color: #fff; display: flex; align-items: center; gap: 6px; }
+    .btn-live:hover { background: #15803d; }
+    .btn-live:disabled { opacity: 0.6; cursor: not-allowed; }
+    .btn-bulk { background: #0284c733; border-color: #38bdf8; color: #38bdf8; }
+    .status-bar { font-size: 0.78rem; color: var(--muted); margin-bottom: 12px; display: flex; justify-content: space-between; flex-wrap: wrap; gap: 6px; background: #1e293b88; padding: 8px 12px; border-radius: 8px; border: 1px solid var(--card-border); }
+    .summary { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 10px; margin-bottom: 16px; }
+    .stat { background: var(--card); border: 1px solid var(--card-border); border-radius: 10px; padding: 10px 12px; }
+    .stat-label { font-size: 0.72rem; color: var(--muted); text-transform: uppercase; }
+    .stat-val { font-size: 1.15rem; font-weight: 700; margin-top: 4px; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 12px; }
+    .card { background: var(--card); border: 1px solid var(--card-border); border-radius: 12px; padding: 14px; display: flex; flex-direction: column; gap: 10px; }
+    .card-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
+    .stock-name { font-weight: 700; font-size: 1.02rem; }
+    .symbol-tag { font-size: 0.68rem; color: var(--muted); font-family: monospace; }
+    .badge { font-size: 0.7rem; padding: 3px 8px; border-radius: 999px; font-weight: 600; background: #0284c733; color: var(--accent); border: 1px solid #0284c766; }
+    .badge.diwali { background: #d9770633; color: var(--amber); border-color: #d9770666; }
+    .prices { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; background: #0f172a88; padding: 8px; border-radius: 8px; font-size: 0.82rem; }
+    .cmp-row { display: flex; gap: 4px; margin-top: 3px; align-items: center; }
+    .cmp-input { width: 100%; font-weight: 700; color: var(--accent); padding: 5px 7px; }
+    .mini-refresh { padding: 5px 7px; font-size: 0.75rem; background: #0f172a; }
+    .targets { display: flex; gap: 6px; flex-wrap: wrap; }
+    .t-pill { font-size: 0.75rem; padding: 4px 8px; border-radius: 6px; background: #1e293b; border: 1px solid var(--card-border); }
+    .t-pill.hit { background: #16a34a33; border-color: var(--green); color: var(--green); }
+    .sip-box { border-top: 1px solid var(--card-border); padding-top: 8px; font-size: 0.8rem; }
+    .tranche-row { display: grid; grid-template-columns: 55px 1fr 1fr; gap: 6px; margin-top: 6px; align-items: center; }
+    .tranche-row input { width: 100%; padding: 5px 7px; font-size: 0.8rem; }
+    .alert-dip { font-size: 0.75rem; color: var(--amber); font-weight: 600; }
+    .green { color: var(--green); }
+    .red { color: var(--red); }
+    .modal-bg { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.75); z-index: 50; align-items: center; justify-content: center; padding: 16px; }
+    .modal-bg.open { display: flex; }
+    .modal { background: var(--card); border: 1px solid var(--card-border); border-radius: 12px; max-width: 500px; width: 100%; padding: 16px; max-height: 85vh; overflow-y: auto; }
+    .bulk-grid { display: grid; grid-template-columns: 1fr 110px; gap: 8px; margin: 12px 0; align-items: center; font-size: 0.85rem; }
+  </style>
+</head>
+<body>
+<div class="container">
+  <header>
+    <div>
+      <h1>Anil Singhvi SIP Tracker 2026</h1>
+      <div class="subtitle">Navratri Navratna SIP (10) & Diwali Picks (3) • 1–3 Year Horizon</div>
+    </div>
+    <div class="header-actions">
+      <button id="liveBtn" class="btn-live" onclick="fetchAllLivePrices()">🔄 Update Live Prices</button>
+      <button class="btn-bulk" onclick="openBulkModal()">⚡ Quick Edit All</button>
+      <button onclick="resetAll()" style="font-size:0.75rem;color:#fca5a5;">Reset</button>
+    </div>
+  </header>
+
+  <div class="status-bar">
+    <span id="syncStatus">Status: Ready (Live NSE/BSE fetch ya manual update karein)</span>
+    <span id="lastUpdated">Last Updated: —</span>
+  </div>
+
+  <div class="summary" id="summary"></div>
+
+  <div class="controls">
+    <button class="active" onclick="setFilter('ALL', this)">All (13)</button>
+    <button onclick="setFilter('Navratri', this)">Navratna SIP (10)</button>
+    <button onclick="setFilter('Diwali', this)">Diwali Picks (3)</button>
+    <button onclick="simMove(-0.12)">Sim -12% Dip</button>
+    <button onclick="simMove(0.15)">Sim +15% Rally</button>
+  </div>
+
+  <div class="grid" id="grid"></div>
+</div>
+
+<!-- Quick Bulk Edit Modal -->
+<div class="modal-bg" id="bulkModal">
+  <div class="modal">
+    <div style="display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid var(--card-border);padding-bottom:8px;">
+      <strong>Sabhi 13 Stocks ka CMP Ek Sath Update Karein</strong>
+      <button onclick="closeBulkModal()" style="padding:3px 8px;">✕</button>
+    </div>
+    <div class="bulk-grid" id="bulkList"></div>
+    <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:12px;">
+      <button onclick="closeBulkModal()">Cancel</button>
+      <button class="btn-live" onclick="saveBulkPrices()">Save All Prices</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const DEFAULT_STOCKS = [
+  { id: 1, name: "Groww", symbol: "GROWW.NS", series: "Navratri", reco: 205, cmp: 205, targets: [250, 300, 350], dipPct: 15, rule: "Har 15% girawat par 2 bar SIP" },
+  { id: 2, name: "Mangalam Cement", symbol: "MANGLMCEM.NS", series: "Navratri", reco: 975, cmp: 975, targets: [1150, 1450, 1700], dipPct: 15, rule: "Har 15% girawat par 2 bar SIP" },
+  { id: 3, name: "Tilaknagar Ind.", symbol: "TI.NS", series: "Navratri", reco: 515, cmp: 515, targets: [680, 820, 1000], dipPct: 15, rule: "Har 15% girawat par SIP" },
+  { id: 4, name: "Maruti Suzuki", symbol: "MARUTI.NS", series: "Navratri", reco: 11315, cmp: 11315, targets: [13000, 14700, 18000], dipPct: 10, rule: "Har 10% girawat par SIP" },
+  { id: 5, name: "BHEL", symbol: "BHEL.NS", series: "Navratri", reco: 440, cmp: 440, targets: [500, 575, 775], dipPct: 10, rule: "Har 10% girawat par 2 bar SIP" },
+  { id: 6, name: "Urban Company", symbol: "URBANCO.NS", series: "Navratri", reco: 163, cmp: 163, targets: [190, 240, 290], dipPct: 15, rule: "Har 15% girawat par 2 bar SIP" },
+  { id: 7, name: "NMDC Steel", symbol: "NSLNISP.NS", series: "Navratri", reco: 39.65, cmp: 39.65, targets: [50, 60, 70], dipPct: 12, rule: "10-15% girawat par SIP" },
+  { id: 8, name: "Biocon", symbol: "BIOCON.NS", series: "Navratri", reco: 350, cmp: 350, targets: [450, 550, 650], dipPct: 12, rule: "10-15% girawat par SIP" },
+  { id: 9, name: "PFC", symbol: "PFC.NS", series: "Navratri", reco: 342, cmp: 342, targets: [450, 550, 650], dipPct: 12, rule: "10-15% girawat par SIP" },
+  { id: 10, name: "Welspun Living", symbol: "WELSPUNLIV.NS", series: "Navratri", reco: 218, cmp: 218, targets: [275, 330, 400], dipPct: 15, rule: "Har 15% girawat par SIP" },
+  { id: 11, name: "Happy Forgings", symbol: "HAPPYFORGE.NS", series: "Diwali", reco: 1800, cmp: 1800, targets: [2100, 2450, 3200], dipPct: 15, rule: "Har 15% girawat par 2 bar SIP" },
+  { id: 12, name: "CONCOR", symbol: "CONCOR.NS", series: "Diwali", reco: 442, cmp: 442, targets: [530, 580, 650], dipPct: 12, rule: "Girawat par staggered SIP" },
+  { id: 13, name: "Lenskart", symbol: "LENSKART.NS", series: "Diwali", reco: 400, cmp: 400, targets: [480, 560, 650], dipPct: 15, rule: "Girawat par kiston mein jama karein" }
+];
+
+let stocks = JSON.parse(localStorage.getItem("singhvi_sip_2026_v2")) || DEFAULT_STOCKS.map(s => ({
+  ...s,
+  tranches: [{ qty: 0, price: s.reco }, { qty: 0, price: +(s.reco * (1 - s.dipPct/100)).toFixed(2) }, { qty: 0, price: +(s.reco * (1 - 2*s.dipPct/100)).toFixed(2) }],
+  open: false
+}));
+let currentFilter = "ALL";
+
+function save(updateTime = false) {
+  localStorage.setItem("singhvi_sip_2026_v2", JSON.stringify(stocks));
+  if (updateTime) {
+    const now = new Date().toLocaleTimeString("en-IN", { hour: "2-digit", minute: "2-digit", second: "2-digit" });
+    localStorage.setItem("singhvi_sip_last_sync", now);
+    document.getElementById("lastUpdated").innerText = "Last Updated: " + now;
+  }
+}
+
+async function fetchYahooQuote(symbol) {
+  const targetUrl = `https://query1.finance.yahoo.com/v8/finance/chart/${encodeURIComponent(symbol)}?interval=1d&range=1d`;
+  const proxies = [
+    `https://api.allorigins.win/raw?url=${encodeURIComponent(targetUrl)}`,
+    `https://corsproxy.io/?${encodeURIComponent(targetUrl)}`
+  ];
+  for (const url of proxies) {
+    try {
+      const res = await fetch(url, { cache: "no-store" });
+      if (!res.ok) continue;
+      const data = await res.json();
+      const price = data?.chart?.result?.[0]?.meta?.regularMarketPrice;
+      if (price && !isNaN(price)) return +Number(price).toFixed(2);
+    } catch (e) {}
+  }
+  return null;
+}
+
+async function fetchSinglePrice(id) {
+  const s = stocks.find(x => x.id === id);
+  if (!s) return;
+  const statusEl = document.getElementById("syncStatus");
+  statusEl.innerHTML = `<span style="color:var(--accent)">⏳ ${s.name} (${s.symbol}) ka live price fetch ho raha hai...</span>`;
+  const price = await fetchYahooQuote(s.symbol);
+  if (price !== null) {
+    s.cmp = price;
+    save(true);
+    render();
+    statusEl.innerHTML = `<span class="green">✅ ${s.name} updated: ₹${price}</span>`;
+  } else {
+    statusEl.innerHTML = `<span style="color:var(--amber)">⚠️ ${s.name} ka live price nahi mil saka (Offline ya symbol unlisted). Manual CMP dalein.</span>`;
+  }
+}
+
+async function fetchAllLivePrices() {
+  const btn = document.getElementById("liveBtn");
+  const statusEl = document.getElementById("syncStatus");
+  btn.disabled = true;
+  btn.innerText = "⏳ Fetching Live...";
+  statusEl.innerHTML = `<span style="color:var(--accent)">⏳ NSE/BSE se live prices laaye ja rahe hain...</span>`;
+
+  let updatedCount = 0;
+  await Promise.all(stocks.map(async (s) => {
+    const price = await fetchYahooQuote(s.symbol);
+    if (price !== null) {
+      s.cmp = price;
+      updatedCount++;
+    }
+  }));
+
+  btn.disabled = false;
+  btn.innerText = "🔄 Update Live Prices";
+
+  if (updatedCount > 0) {
+    save(true);
+    render();
+    statusEl.innerHTML = `<span class="green">✅ ${updatedCount}/${stocks.length} stocks ke live NSE prices update ho gaye!</span>`;
+  } else {
+    statusEl.innerHTML = `<span style="color:var(--amber)">⚠️ Live network/CORS blocked hai. Aap <b>"⚡ Quick Edit All"</b> button se ek sath sabhi prices update kar sakte hain.</span>`;
+  }
+}
+
+function openBulkModal() {
+  document.getElementById("bulkList").innerHTML = stocks.map(s => `
+    <div><b>${s.name}</b> <span style="font-size:0.72rem;color:var(--muted)">(Reco ₹${s.reco})</span></div>
+    <input type="number" step="0.05" id="bulk_in_${s.id}" value="${s.cmp}" />
+  `).join("");
+  document.getElementById("bulkModal").classList.add("open");
+}
+
+function closeBulkModal() {
+  document.getElementById("bulkModal").classList.remove("open");
+}
+
+function saveBulkPrices() {
+  stocks.forEach(s => {
+    const val = parseFloat(document.getElementById(`bulk_in_${s.id}`).value);
+    if (!isNaN(val) && val > 0) s.cmp = val;
+  });
+  save(true);
+  render();
+  closeBulkModal();
+  document.getElementById("syncStatus").innerHTML = `<span class="green">✅ Sabhi 13 stocks ke CMP update aur save ho gaye!</span>`;
+}
+
+function setFilter(f, btn) {
+  currentFilter = f;
+  document.querySelectorAll(".controls button").forEach(b => b.classList.remove("active"));
+  btn.classList.add("active");
+  render();
+}
+
+function simMove(pct) {
+  stocks.forEach(s => { s.cmp = +(s.cmp * (1 + pct)).toFixed(2); });
+  save(true); render();
+}
+
+function updateCmp(id, val) {
+  const s = stocks.find(x => x.id === id);
+  if (s) { s.cmp = parseFloat(val) || 0; save(true); render(); }
+}
+
+function toggleSip(id) {
+  const s = stocks.find(x => x.id === id);
+  if (s) { s.open = !s.open; render(); }
+}
+
+function updateTranche(id, idx, field, val) {
+  const s = stocks.find(x => x.id === id);
+  if (s) { s.tranches[idx][field] = parseFloat(val) || 0; save(); render(); }
+}
+
+function resetAll() {
+  if (confirm("Sabhi custom CMP aur SIP quantity reset karein?")) {
+    localStorage.removeItem("singhvi_sip_2026_v2");
+    localStorage.removeItem("singhvi_sip_last_sync");
+    location.reload();
+  }
+}
+
+function render() {
+  const savedSync = localStorage.getItem("singhvi_sip_last_sync");
+  if (savedSync) document.getElementById("lastUpdated").innerText = "Last Updated: " + savedSync;
+
+  let totalInv = 0, totalCur = 0, dipAlerts = 0;
+  stocks.forEach(s => {
+    const chg = ((s.cmp - s.reco) / s.reco) * 100;
+    if (chg <= -s.dipPct) dipAlerts++;
+    s.tranches.forEach(t => {
+      totalInv += (t.qty || 0) * (t.price || 0);
+      totalCur += (t.qty || 0) * (s.cmp || 0);
+    });
+  });
+  const pnl = totalCur - totalInv;
+  const pnlPct = totalInv > 0 ? ((pnl / totalInv) * 100).toFixed(2) : "0.00";
+
+  document.getElementById("summary").innerHTML = `
+    <div class="stat"><div class="stat-label">Total Invested</div><div class="stat-val">₹${totalInv.toLocaleString("en-IN", {maximumFractionDigits:0})}</div></div>
+    <div class="stat"><div class="stat-label">Current Value</div><div class="stat-val">₹${totalCur.toLocaleString("en-IN", {maximumFractionDigits:0})}</div></div>
+    <div class="stat"><div class="stat-label">Net P&L</div><div class="stat-val ${pnl >= 0 ? 'green' : 'red'}">${pnl >= 0 ? '+' : ''}₹${pnl.toLocaleString("en-IN", {maximumFractionDigits:0})} (${pnlPct}%)</div></div>
+    <div class="stat"><div class="stat-label">SIP Dip Triggers</div><div class="stat-val" style="color:var(--amber)">${dipAlerts} Stocks</div></div>
+  `;
+
+  const filtered = currentFilter === "ALL" ? stocks : stocks.filter(s => s.series === currentFilter);
+  document.getElementById("grid").innerHTML = filtered.map(s => {
+    const chgPct = (((s.cmp - s.reco) / s.reco) * 100).toFixed(1);
+    const isDip = parseFloat(chgPct) <= -s.dipPct;
+    const totQty = s.tranches.reduce((a, b) => a + (b.qty || 0), 0);
+    const totCost = s.tranches.reduce((a, b) => a + (b.qty || 0) * (b.price || 0), 0);
+    const avgPrice = totQty > 0 ? (totCost / totQty).toFixed(2) : "-";
+
+    return `
+      <div class="card">
+        <div class="card-top">
+          <div>
+            <div class="stock-name">${s.name} <span class="symbol-tag">${s.symbol}</span></div>
+            <div style="font-size:0.75rem;color:var(--muted)">Reco: ₹${s.reco} • <span class="${chgPct >= 0 ? 'green' : 'red'}">${chgPct >= 0 ? '+' : ''}${chgPct}%</span></div>
+          </div>
+          <span class="badge ${s.series === 'Diwali' ? 'diwali' : ''}">${s.series}</span>
+        </div>
+
+        <div class="prices">
+          <div>
+            <span style="color:var(--muted);font-size:0.72rem">Live CMP (₹)</span>
+            <div class="cmp-row">
+              <input class="cmp-input" type="number" step="0.05" value="${s.cmp}" onchange="updateCmp(${s.id}, this.value)" />
+              <button class="mini-refresh" title="Fetch live price" onclick="fetchSinglePrice(${s.id})">↻</button>
+            </div>
+          </div>
+          <div>
+            <span style="color:var(--muted);font-size:0.72rem">SIP Buy Zone (-${s.dipPct}%)</span>
+            <div style="font-weight:700;margin-top:8px;color:var(--amber)">₹${(s.reco * (1 - s.dipPct/100)).toFixed(1)}</div>
+          </div>
+        </div>
+
+        ${isDip ? `<div class="alert-dip">⚡ SIP Trigger Active: ${s.rule}</div>` : `<div style="font-size:0.74rem;color:var(--muted)">Rule: ${s.rule}</div>`}
+
+        <div class="targets">
+          ${s.targets.map((t, i) => `<span class="t-pill ${s.cmp >= t ? 'hit' : ''}">T${i+1}: ₹${t}</span>`).join("")}
+        </div>
+
+        <div class="sip-box">
+          <div style="display:flex;justify-content:space-between;align-items:center">
+            <span>Qty: <b>${totQty}</b> | Avg: <b>₹${avgPrice}</b></span>
+            <button style="padding:4px 8px;font-size:0.75rem" onclick="toggleSip(${s.id})">${s.open ? 'Hide SIP' : '3-Tranche SIP'}</button>
+          </div>
+          ${s.open ? `
+            <div style="margin-top:8px">
+              <div class="tranche-row" style="color:var(--muted);font-size:0.72rem"><span>Tranche</span><span>Qty</span><span>Buy Price (₹)</span></div>
+              ${s.tranches.map((t, idx) => `
+                <div class="tranche-row">
+                  <span>SIP #${idx+1}</span>
+                  <input type="number" value="${t.qty}" placeholder="Qty" onchange="updateTranche(${s.id}, ${idx}, 'qty', this.value)" />
+                  <input type="number" step="0.05" value="${t.price}" placeholder="Price" onchange="updateTranche(${s.id}, ${idx}, 'price', this.value)" />
+                </div>
+              `).join("")}
+            </div>
+          ` : ''}
+        </div>
+      </div>
+    `;
+  }).join("");
+}
+
+render();
+</script>
+</body>
+</html>

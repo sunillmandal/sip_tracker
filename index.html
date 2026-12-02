@@ -1,8 +1,3 @@
-NSE India ki official website (nseindia.com) browser se aane wali direct API requests ko security cookies aur CORS ki wajah se block kar deti hai, isliye jab humne sirf NSE India rakha to price fetch ruk gaya.
-Ise 100% chalane ke liye humein NSE ke hi live feed ko Yahoo Finance NSE (.NS) + Google Finance (:NSE) ke multi-proxy engine se fetch karna hoga—yeh dono NSE exchange ka hi exact live aur closing price dete hain, aur browser me kabhi block nahi hote.
-Maine niche diye gaye code me 4 fast CORS proxies ke saath NSE live engine laga diya hai, jisse aapka Live CMP har 5 minute me bina ruke update hoga:
- * Niche diye gaye code box ke upar daayein kone me Copy (📋) par tap karein.
- * GitHub ([github.com/sunillmandal/sip_tracker](https://github.com/sunillmandal/sip_tracker)) me index.html kholkar Edit (Pencil) par tap karein, purana code hata kar yeh Paste karein aur Commit changes daba dein.
 <!DOCTYPE html>
 <html lang="hi">
 <head>
@@ -134,7 +129,6 @@ Maine niche diye gaye code me 4 fast CORS proxies ke saath NSE live engine laga 
   <div class="grid" id="grid"></div>
 </div>
 
-<!-- Add Stock Modal -->
 <div class="modal-bg" id="addModal">
   <div class="modal">
     <div style="display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid var(--card-border);padding-bottom:8px;margin-bottom:12px;">
@@ -176,7 +170,6 @@ Maine niche diye gaye code me 4 fast CORS proxies ke saath NSE live engine laga 
   </div>
 </div>
 
-<!-- Quick Bulk Edit Modal -->
 <div class="modal-bg" id="bulkModal">
   <div class="modal">
     <div style="display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid var(--card-border);padding-bottom:8px;">
@@ -194,7 +187,6 @@ Maine niche diye gaye code me 4 fast CORS proxies ke saath NSE live engine laga 
   </div>
 </div>
 
-<!-- Backup & Restore Modal -->
 <div class="modal-bg" id="backupModal">
   <div class="modal">
     <div style="display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid var(--card-border);padding-bottom:8px;margin-bottom:12px;">
@@ -391,12 +383,10 @@ async function fetchWithTimeout(url, timeoutMs = 6000) {
   }
 }
 
-// Fetch NSE Exchange Live/Close Price reliably via NSE Ticker Endpoints
 async function fetchNSEPrice(nseSymbol) {
   const sym = (nseSymbol || "").trim().toUpperCase();
   if (!sym || sym === "CUSTOM") return null;
 
-  // Endpoint 1: NSE Ticker (.NS) via query1 & query2 with multiple proxies
   const yEndpoints = [
     `https://query1.finance.yahoo.com/v8/finance/chart/${encodeURIComponent(sym)}.NS?interval=1m&range=1d`,
     `https://query2.finance.yahoo.com/v8/finance/chart/${encodeURIComponent(sym)}.NS?interval=1d&range=1d`
@@ -422,7 +412,6 @@ async function fetchNSEPrice(nseSymbol) {
     }
   }
 
-  // Endpoint 2: NSE Exchange Quote Page (:NSE)
   const gfUrl = `https://www.google.com/finance/quote/${encodeURIComponent(sym)}:NSE`;
   const gfProxies = [
     `https://api.allorigins.win/raw?url=${encodeURIComponent(gfUrl)}`,
@@ -792,5 +781,3 @@ fetchAllLivePrices(true);
 </script>
 </body>
 </html>
-
-इसे सेव करने के बाद 1 मिनट रुककर पेज रिफ्रेश करें—अब 13 में से 13 स्टॉक्स का NSE लाइव और क्लोज़िंग प्राइस तुरंत अपडेट होगा।

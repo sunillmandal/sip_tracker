@@ -7,7 +7,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="Singhvi SIP" />
-  <title>Anil Singhvi SIP Tracker 2026 Pro</title>
+  <title>Anil Singhvi SIP Tracker 2026 Pro (NSE Live)</title>
   <link rel="manifest" href="data:application/manifest+json;base64,eyJuYW1lIjoiQW5pbCBTaW5naHZpIFNJUCBUcmFja2VyIDIwMjYiLCJzaG9ydF9uYW1lIjoiU2luZ2h2aSBTSVAiLCJzdGFydF91cmwiOiIuIiwiZGlzcGxheSI6InN0YW5kYWxvbmUiLCJiYWNrZ3JvdW5kX2NvbG9yIjoiIzBmMTcyYSIsInRoZW1lX2NvbG9yIjoiIzBmMTcyYSJ9" />
   <style>
     :root {
@@ -77,6 +77,7 @@
     .alert-dip { font-size: 0.75rem; color: var(--amber); font-weight: 600; }
     .green { color: var(--green); }
     .red { color: var(--red); }
+    .src-tag { font-size: 0.64rem; color: #38bdf8; margin-top: 2px; display: block; }
     .modal-bg { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.78); z-index: 50; align-items: center; justify-content: center; padding: 14px; }
     .modal-bg.open { display: flex; }
     .modal { background: var(--card); border: 1px solid var(--card-border); border-radius: 12px; max-width: 660px; width: 100%; padding: 16px; max-height: 88vh; overflow-y: auto; }
@@ -91,11 +92,11 @@
 <div class="container">
   <header>
     <div>
-      <h1>Anil Singhvi SIP Tracker 2026 <span style="font-size:0.7rem;background:#38bdf822;color:#38bdf8;padding:2px 6px;border-radius:6px;">PRO</span></h1>
-      <div class="subtitle">Auto 5-Min Live Sync (9:15 AM – 3:30 PM IST) & Official Close Price</div>
+      <h1>Anil Singhvi SIP Tracker 2026 <span style="font-size:0.7rem;background:#16a34a33;color:#4ade80;padding:2px 6px;border-radius:6px;">NSE LIVE</span></h1>
+      <div class="subtitle">Multi-Source NSE India + Google/Yahoo Live Engine (Auto 5-Min Sync)</div>
     </div>
     <div class="header-actions">
-      <button id="liveBtn" class="btn-live" onclick="fetchAllLivePrices(false)">🔄 Sync Now</button>
+      <button id="liveBtn" class="btn-live" onclick="fetchAllLivePrices(false)">🔄 Sync NSE Live</button>
       <button class="btn-add" onclick="openAddModal()">+ Add Stock</button>
       <button class="btn-sec" onclick="openBulkModal()">⚡ Edit All / Links</button>
       <button class="btn-sec" onclick="openBackupModal()">💾 Backup</button>
@@ -105,11 +106,11 @@
   <div class="status-bar">
     <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
       <span id="marketBadge" class="market-pill market-closed">⚪ Checking Market...</span>
-      <span id="syncStatus">Status: Ready</span>
+      <span id="syncStatus">Status: Initializing NSE Live Engine...</span>
     </div>
     <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
       <span id="nextSyncTimer" style="color:var(--accent);font-weight:600;"></span>
-      <span id="lastUpdated">Last Updated: —</span>
+      <span id="lastUpdated">Last Sync: —</span>
     </div>
   </div>
 
@@ -137,7 +138,7 @@
     </div>
     <div class="form-grid2">
       <div class="form-row"><label>Stock Name *</label><input id="add_name" placeholder="e.g. Tata Motors" /></div>
-      <div class="form-row"><label>NSE Symbol (Live Fetch ke liye)</label><input id="add_sym" placeholder="e.g. TATAMOTORS.NS" /></div>
+      <div class="form-row"><label>NSE Symbol (e.g. TATAMOTORS) *</label><input id="add_sym" placeholder="e.g. TATAMOTORS" /></div>
     </div>
     <div class="form-grid3">
       <div class="form-row"><label>Category</label>
@@ -213,35 +214,40 @@
 
 <script>
 const DEFAULT_STOCKS = [
-  { id: 1, name: "Groww", symbol: "GROWW.NS", series: "Navratri", recoDate: "2026-10-12", reco: 205, cmp: 205, targets: [250, 300, 350], dipPct: 15, rule: "Har 15% girawat par 2 bar SIP", videoUrl: "https://www.youtube.com/watch?v=qpAvWGd9dJ8", note: "" },
-  { id: 2, name: "Mangalam Cement", symbol: "MANGLMCEM.NS", series: "Navratri", recoDate: "2026-10-13", reco: 975, cmp: 975, targets: [1150, 1450, 1700], dipPct: 15, rule: "Har 15% girawat par 2 bar SIP", videoUrl: "https://www.youtube.com/results?search_query=Anil+Singhvi+Mangalam+Cement+Navratna+SIP+Zee+Business", note: "" },
-  { id: 3, name: "Tilaknagar Ind.", symbol: "TI.NS", series: "Navratri", recoDate: "2026-10-14", reco: 515, cmp: 515, targets: [680, 820, 1000], dipPct: 15, rule: "Har 15% girawat par SIP", videoUrl: "https://www.youtube.com/results?search_query=Anil+Singhvi+Tilaknagar+Industries+Navratna+SIP+Zee+Business", note: "" },
-  { id: 4, name: "Maruti Suzuki", symbol: "MARUTI.NS", series: "Navratri", recoDate: "2026-10-15", reco: 11315, cmp: 11315, targets: [13000, 14700, 18000], dipPct: 10, rule: "Har 10% girawat par SIP", videoUrl: "https://www.youtube.com/results?search_query=Anil+Singhvi+Maruti+Suzuki+Navratna+SIP+Zee+Business", note: "" },
-  { id: 5, name: "BHEL", symbol: "BHEL.NS", series: "Navratri", recoDate: "2026-10-16", reco: 440, cmp: 440, targets: [500, 575, 775], dipPct: 10, rule: "Har 10% girawat par 2 bar SIP", videoUrl: "https://www.youtube.com/results?search_query=Anil+Singhvi+BHEL+Navratna+SIP+Zee+Business", note: "" },
-  { id: 6, name: "Urban Company", symbol: "URBANCO.NS", series: "Navratri", recoDate: "2026-10-19", reco: 163, cmp: 163, targets: [190, 240, 290], dipPct: 15, rule: "Har 15% girawat par 2 bar SIP", videoUrl: "https://www.youtube.com/results?search_query=Anil+Singhvi+Urban+Company+Navratna+SIP+Zee+Business", note: "" },
-  { id: 7, name: "NMDC Steel", symbol: "NSLNISP.NS", series: "Navratri", recoDate: "2026-10-19", reco: 39.65, cmp: 39.65, targets: [50, 60, 70], dipPct: 12, rule: "10-15% girawat par SIP", videoUrl: "https://www.youtube.com/results?search_query=Anil+Singhvi+NMDC+Steel+Navratna+SIP+Zee+Business", note: "" },
-  { id: 8, name: "Biocon", symbol: "BIOCON.NS", series: "Navratri", recoDate: "2026-10-20", reco: 350, cmp: 350, targets: [450, 550, 650], dipPct: 12, rule: "10-15% girawat par SIP", videoUrl: "https://www.youtube.com/results?search_query=Anil+Singhvi+Biocon+Navratna+SIP+Zee+Business", note: "" },
-  { id: 9, name: "PFC", symbol: "PFC.NS", series: "Navratri", recoDate: "2026-10-20", reco: 342, cmp: 342, targets: [450, 550, 650], dipPct: 12, rule: "10-15% girawat par SIP", videoUrl: "https://www.youtube.com/results?search_query=Anil+Singhvi+PFC+Navratna+SIP+Zee+Business", note: "" },
-  { id: 10, name: "Welspun Living", symbol: "WELSPUNLIV.NS", series: "Navratri", recoDate: "2026-10-20", reco: 218, cmp: 218, targets: [275, 330, 400], dipPct: 15, rule: "Har 15% girawat par SIP", videoUrl: "https://www.youtube.com/results?search_query=Anil+Singhvi+Welspun+Living+Navratna+SIP+Zee+Business", note: "" },
-  { id: 11, name: "Happy Forgings", symbol: "HAPPYFORGE.NS", series: "Diwali", recoDate: "2026-11-04", reco: 1800, cmp: 1800, targets: [2100, 2450, 3200], dipPct: 15, rule: "Har 15% girawat par 2 bar SIP", videoUrl: "https://www.youtube.com/results?search_query=Anil+Singhvi+Happy+Forgings+Diwali+Pick+Zee+Business", note: "" },
-  { id: 12, name: "CONCOR", symbol: "CONCOR.NS", series: "Diwali", recoDate: "2026-11-05", reco: 442, cmp: 442, targets: [530, 580, 650], dipPct: 12, rule: "Girawat par staggered SIP", videoUrl: "https://www.youtube.com/results?search_query=Anil+Singhvi+CONCOR+Diwali+Pick+Zee+Business", note: "" },
-  { id: 13, name: "Lenskart", symbol: "LENSKART.NS", series: "Diwali", recoDate: "2026-11-06", reco: 400, cmp: 400, targets: [480, 560, 650], dipPct: 15, rule: "Girawat par kiston mein jama karein", videoUrl: "https://www.youtube.com/results?search_query=Anil+Singhvi+Lenskart+Diwali+Pick+Zee+Business", note: "" }
+  { id: 1, name: "Groww", symbol: "GROWW.NS", nse: "GROWW", series: "Navratri", recoDate: "2026-10-12", reco: 205, cmp: 205, targets: [250, 300, 350], dipPct: 15, rule: "Har 15% girawat par 2 bar SIP", videoUrl: "https://www.youtube.com/watch?v=qpAvWGd9dJ8", note: "" },
+  { id: 2, name: "Mangalam Cement", symbol: "MANGLMCEM.NS", nse: "MANGLMCEM", series: "Navratri", recoDate: "2026-10-13", reco: 975, cmp: 975, targets: [1150, 1450, 1700], dipPct: 15, rule: "Har 15% girawat par 2 bar SIP", videoUrl: "https://www.youtube.com/results?search_query=Anil+Singhvi+Mangalam+Cement+Navratna+SIP+Zee+Business", note: "" },
+  { id: 3, name: "Tilaknagar Ind.", symbol: "TI.NS", nse: "TI", series: "Navratri", recoDate: "2026-10-14", reco: 515, cmp: 515, targets: [680, 820, 1000], dipPct: 15, rule: "Har 15% girawat par SIP", videoUrl: "https://www.youtube.com/results?search_query=Anil+Singhvi+Tilaknagar+Industries+Navratna+SIP+Zee+Business", note: "" },
+  { id: 4, name: "Maruti Suzuki", symbol: "MARUTI.NS", nse: "MARUTI", series: "Navratri", recoDate: "2026-10-15", reco: 11315, cmp: 11315, targets: [13000, 14700, 18000], dipPct: 10, rule: "Har 10% girawat par SIP", videoUrl: "https://www.youtube.com/results?search_query=Anil+Singhvi+Maruti+Suzuki+Navratna+SIP+Zee+Business", note: "" },
+  { id: 5, name: "BHEL", symbol: "BHEL.NS", nse: "BHEL", series: "Navratri", recoDate: "2026-10-16", reco: 440, cmp: 440, targets: [500, 575, 775], dipPct: 10, rule: "Har 10% girawat par 2 bar SIP", videoUrl: "https://www.youtube.com/results?search_query=Anil+Singhvi+BHEL+Navratna+SIP+Zee+Business", note: "" },
+  { id: 6, name: "Urban Company", symbol: "URBANCO.NS", nse: "URBANCO", series: "Navratri", recoDate: "2026-10-19", reco: 163, cmp: 163, targets: [190, 240, 290], dipPct: 15, rule: "Har 15% girawat par 2 bar SIP", videoUrl: "https://www.youtube.com/results?search_query=Anil+Singhvi+Urban+Company+Navratna+SIP+Zee+Business", note: "" },
+  { id: 7, name: "NMDC Steel", symbol: "NSLNISP.NS", nse: "NSLNISP", series: "Navratri", recoDate: "2026-10-19", reco: 39.65, cmp: 39.65, targets: [50, 60, 70], dipPct: 12, rule: "10-15% girawat par SIP", videoUrl: "https://www.youtube.com/results?search_query=Anil+Singhvi+NMDC+Steel+Navratna+SIP+Zee+Business", note: "" },
+  { id: 8, name: "Biocon", symbol: "BIOCON.NS", nse: "BIOCON", series: "Navratri", recoDate: "2026-10-20", reco: 350, cmp: 350, targets: [450, 550, 650], dipPct: 12, rule: "10-15% girawat par SIP", videoUrl: "https://www.youtube.com/results?search_query=Anil+Singhvi+Biocon+Navratna+SIP+Zee+Business", note: "" },
+  { id: 9, name: "PFC", symbol: "PFC.NS", nse: "PFC", series: "Navratri", recoDate: "2026-10-20", reco: 342, cmp: 342, targets: [450, 550, 650], dipPct: 12, rule: "10-15% girawat par SIP", videoUrl: "https://www.youtube.com/results?search_query=Anil+Singhvi+PFC+Navratna+SIP+Zee+Business", note: "" },
+  { id: 10, name: "Welspun Living", symbol: "WELSPUNLIV.NS", nse: "WELSPUNLIV", series: "Navratri", recoDate: "2026-10-20", reco: 218, cmp: 218, targets: [275, 330, 400], dipPct: 15, rule: "Har 15% girawat par SIP", videoUrl: "https://www.youtube.com/results?search_query=Anil+Singhvi+Welspun+Living+Navratna+SIP+Zee+Business", note: "" },
+  { id: 11, name: "Happy Forgings", symbol: "HAPPYFORGE.NS", nse: "HAPPYFORGE", series: "Diwali", recoDate: "2026-11-04", reco: 1800, cmp: 1800, targets: [2100, 2450, 3200], dipPct: 15, rule: "Har 15% girawat par 2 bar SIP", videoUrl: "https://www.youtube.com/results?search_query=Anil+Singhvi+Happy+Forgings+Diwali+Pick+Zee+Business", note: "" },
+  { id: 12, name: "CONCOR", symbol: "CONCOR.NS", nse: "CONCOR", series: "Diwali", recoDate: "2026-11-05", reco: 442, cmp: 442, targets: [530, 580, 650], dipPct: 12, rule: "Girawat par staggered SIP", videoUrl: "https://www.youtube.com/results?search_query=Anil+Singhvi+CONCOR+Diwali+Pick+Zee+Business", note: "" },
+  { id: 13, name: "Lenskart", symbol: "LENSKART.NS", nse: "LENSKART", series: "Diwali", recoDate: "2026-11-06", reco: 400, cmp: 400, targets: [480, 560, 650], dipPct: 15, rule: "Girawat par kiston mein jama karein", videoUrl: "https://www.youtube.com/results?search_query=Anil+Singhvi+Lenskart+Diwali+Pick+Zee+Business", note: "" }
 ];
 
-const STORAGE_KEY = "singhvi_sip_2026_pro_v4";
-let rawSaved = JSON.parse(localStorage.getItem(STORAGE_KEY)) || JSON.parse(localStorage.getItem("singhvi_sip_2026_pro_v3")) || JSON.parse(localStorage.getItem("singhvi_sip_2026_pro_v2"));
+const STORAGE_KEY = "singhvi_sip_2026_nse_v5";
+let rawSaved = JSON.parse(localStorage.getItem(STORAGE_KEY)) || JSON.parse(localStorage.getItem("singhvi_sip_2026_pro_v4")) || JSON.parse(localStorage.getItem("singhvi_sip_2026_pro_v3"));
 
 let stocks = rawSaved ? rawSaved.map(s => {
   const def = DEFAULT_STOCKS.find(d => d.id === s.id);
   const fallbackYt = `https://www.youtube.com/results?search_query=${encodeURIComponent("Anil Singhvi " + s.name + " Zee Business")}`;
+  const cleanNse = (s.nse || (s.symbol ? s.symbol.replace(".NS", "").replace(".BO", "") : "") || (def ? def.nse : "")).toUpperCase();
   return {
     ...s,
+    nse: cleanNse,
+    symbol: cleanNse ? `${cleanNse}.NS` : (s.symbol || "CUSTOM"),
     recoDate: s.recoDate || (def ? def.recoDate : "2026-10-15"),
     videoUrl: s.videoUrl || (def ? def.videoUrl : fallbackYt),
+    lastSource: s.lastSource || "",
     note: s.note || ""
   };
 }) : DEFAULT_STOCKS.map(s => ({
   ...s,
+  lastSource: "",
   tranches: [
     { qty: 0, price: s.reco },
     { qty: 0, price: +(s.reco * (1 - s.dipPct/100)).toFixed(2) },
@@ -250,14 +256,13 @@ let stocks = rawSaved ? rawSaved.map(s => {
   open: false
 }));
 let currentFilter = "ALL";
-let countdownSec = 300; // 5 minutes = 300 seconds
+let countdownSec = 300;
 
-// Check Indian Stock Market Hours (Mon-Fri, 9:15 AM to 3:30 PM IST)
 function getISTMarketState() {
   const now = new Date();
   const utcMs = now.getTime() + (now.getTimezoneOffset() * 60000);
   const ist = new Date(utcMs + (5.5 * 3600000));
-  const day = ist.getDay(); // 0=Sun, 6=Sat
+  const day = ist.getDay();
   const mins = ist.getHours() * 60 + ist.getMinutes();
   const isWeekday = day >= 1 && day <= 5;
   const isOpen = isWeekday && mins >= (9 * 60 + 15) && mins <= (15 * 60 + 30);
@@ -271,14 +276,14 @@ function updateMarketUI() {
   const timerEl = document.getElementById("nextSyncTimer");
   if (m.isOpen) {
     badge.className = "market-pill market-open";
-    badge.innerText = "🟢 Market LIVE (9:15–3:30 IST)";
+    badge.innerText = "🟢 NSE LIVE (9:15–3:30 IST)";
     const mm = String(Math.floor(countdownSec / 60)).padStart(2, "0");
     const ss = String(countdownSec % 60).padStart(2, "0");
     timerEl.innerText = `Next 5m Sync: ${mm}:${ss}`;
   } else {
     badge.className = "market-pill market-closed";
-    badge.innerText = "🔒 Market Closed (Official Close Price)";
-    timerEl.innerText = "Auto-sync: 9:15 AM IST par chalu hoga";
+    badge.innerText = "🔒 NSE Closed (Close Price)";
+    timerEl.innerText = "Auto-sync: 9:15 AM IST";
   }
 }
 
@@ -318,8 +323,7 @@ function saveNewStock() {
     alert("Kripya Stock Name aur sahi Reco Day Price dalein.");
     return;
   }
-  let sym = document.getElementById("add_sym").value.trim().toUpperCase();
-  if (sym && !sym.includes(".")) sym += ".NS";
+  let cleanNse = document.getElementById("add_sym").value.trim().toUpperCase().replace(".NS", "").replace(".BO", "");
   const series = document.getElementById("add_series").value;
   const dipPct = parseFloat(document.getElementById("add_dip").value) || 15;
   const t1 = parseFloat(document.getElementById("add_t1").value) || +(reco * 1.2).toFixed(0);
@@ -332,7 +336,8 @@ function saveNewStock() {
   const newStock = {
     id: Date.now(),
     name,
-    symbol: sym || "CUSTOM",
+    nse: cleanNse,
+    symbol: cleanNse ? `${cleanNse}.NS` : "CUSTOM",
     series,
     recoDate,
     reco,
@@ -341,6 +346,7 @@ function saveNewStock() {
     dipPct,
     rule,
     videoUrl,
+    lastSource: "",
     note: "",
     tranches: [
       { qty: 0, price: reco },
@@ -357,7 +363,7 @@ function saveNewStock() {
   document.getElementById("add_reco").value = "";
   document.getElementById("add_video").value = "";
   render();
-  document.getElementById("syncStatus").innerHTML = `<span class="green">✅ "${name}" add ho gaya!</span>`;
+  if (cleanNse) fetchSinglePrice(newStock.id);
 }
 
 function deleteStock(id) {
@@ -369,23 +375,101 @@ function deleteStock(id) {
   }
 }
 
-async function fetchYahooQuote(symbol) {
-  if (!symbol || symbol === "CUSTOM") return null;
-  const targetUrl = `https://query1.finance.yahoo.com/v8/finance/chart/${encodeURIComponent(symbol)}?interval=1d&range=1d`;
-  const proxies = [
-    `https://api.allorigins.win/raw?url=${encodeURIComponent(targetUrl)}`,
-    `https://corsproxy.io/?${encodeURIComponent(targetUrl)}`
+async function fetchWithTimeout(url, options = {}, timeoutMs = 6500) {
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), timeoutMs);
+  try {
+    const res = await fetch(url, { ...options, signal: controller.signal, cache: "no-store" });
+    clearTimeout(timer);
+    return res;
+  } catch (e) {
+    clearTimeout(timer);
+    throw e;
+  }
+}
+
+async function fetchFromNSEIndia(nseSymbol) {
+  if (!nseSymbol || nseSymbol === "CUSTOM") return null;
+  const nseUrl = `https://www.nseindia.com/api/quote-equity?symbol=${encodeURIComponent(nseSymbol)}`;
+  const proxyUrls = [
+    `https://corsproxy.io/?${encodeURIComponent(nseUrl)}`,
+    `https://api.codetabs.com/v1/proxy?quest=${encodeURIComponent(nseUrl)}`,
+    `https://api.allorigins.win/raw?url=${encodeURIComponent(nseUrl)}`
   ];
-  for (const url of proxies) {
+  for (const pUrl of proxyUrls) {
     try {
-      const res = await fetch(url, { cache: "no-store" });
+      const res = await fetchWithTimeout(pUrl, {}, 6000);
+      if (!res.ok) continue;
+      const data = await res.json();
+      const ltp = data?.priceInfo?.lastPrice ?? data?.priceInfo?.close ?? data?.priceInfo?.previousClose;
+      if (ltp && !isNaN(ltp) && Number(ltp) > 0) {
+        return { price: +Number(ltp).toFixed(2), source: "NSE India" };
+      }
+    } catch (e) {}
+  }
+  return null;
+}
+
+async function fetchFromGoogleFinanceNSE(nseSymbol) {
+  if (!nseSymbol || nseSymbol === "CUSTOM") return null;
+  const gfUrl = `https://www.google.com/finance/quote/${encodeURIComponent(nseSymbol)}:NSE`;
+  const proxyUrls = [
+    `https://api.allorigins.win/raw?url=${encodeURIComponent(gfUrl)}`,
+    `https://corsproxy.io/?${encodeURIComponent(gfUrl)}`,
+    `https://api.codetabs.com/v1/proxy?quest=${encodeURIComponent(gfUrl)}`
+  ];
+  for (const pUrl of proxyUrls) {
+    try {
+      const res = await fetchWithTimeout(pUrl, {}, 6500);
+      if (!res.ok) continue;
+      const html = await res.text();
+      const match = html.match(/data-last-price="([0-9.,]+)"/);
+      if (match && match[1]) {
+        const val = parseFloat(match[1].replace(/,/g, ""));
+        if (!isNaN(val) && val > 0) {
+          return { price: +val.toFixed(2), source: "Google NSE" };
+        }
+      }
+    } catch (e) {}
+  }
+  return null;
+}
+
+async function fetchFromYahooNSE(nseSymbol) {
+  if (!nseSymbol || nseSymbol === "CUSTOM") return null;
+  const yUrl = `https://query1.finance.yahoo.com/v8/finance/chart/${encodeURIComponent(nseSymbol)}.NS?interval=1d&range=1d`;
+  const proxyUrls = [
+    `https://corsproxy.io/?${encodeURIComponent(yUrl)}`,
+    `https://api.allorigins.win/raw?url=${encodeURIComponent(yUrl)}`
+  ];
+  for (const pUrl of proxyUrls) {
+    try {
+      const res = await fetchWithTimeout(pUrl, {}, 6000);
       if (!res.ok) continue;
       const data = await res.json();
       const meta = data?.chart?.result?.[0]?.meta;
       const price = meta?.regularMarketPrice ?? meta?.previousClose;
-      if (price && !isNaN(price)) return +Number(price).toFixed(2);
+      if (price && !isNaN(price) && Number(price) > 0) {
+        return { price: +Number(price).toFixed(2), source: "Yahoo NSE" };
+      }
     } catch (e) {}
   }
+  return null;
+}
+
+async function fetchBestNSEQuote(stockObj) {
+  const sym = (stockObj.nse || (stockObj.symbol || "").replace(".NS", "")).trim().toUpperCase();
+  if (!sym || sym === "CUSTOM") return null;
+
+  let res = await fetchFromNSEIndia(sym);
+  if (res) return res;
+
+  res = await fetchFromGoogleFinanceNSE(sym);
+  if (res) return res;
+
+  res = await fetchFromYahooNSE(sym);
+  if (res) return res;
+
   return null;
 }
 
@@ -393,15 +477,16 @@ async function fetchSinglePrice(id) {
   const s = stocks.find(x => x.id === id);
   if (!s) return;
   const statusEl = document.getElementById("syncStatus");
-  statusEl.innerHTML = `<span style="color:var(--accent)">⏳ ${s.name} price fetch ho raha hai...</span>`;
-  const price = await fetchYahooQuote(s.symbol);
-  if (price !== null) {
-    s.cmp = price;
+  statusEl.innerHTML = `<span style="color:var(--accent)">⏳ NSE se ${s.name} (${s.nse}) fetch ho raha hai...</span>`;
+  const result = await fetchBestNSEQuote(s);
+  if (result !== null) {
+    s.cmp = result.price;
+    s.lastSource = result.source;
     save(true);
     render();
-    statusEl.innerHTML = `<span class="green">✅ ${s.name} updated: ₹${price}</span>`;
+    statusEl.innerHTML = `<span class="green">✅ ${s.name} updated: ₹${result.price} (${result.source})</span>`;
   } else {
-    statusEl.innerHTML = `<span style="color:var(--amber)">⚠️ ${s.name} ka price fetch nahi ho saka. Manual CMP dalein.</span>`;
+    statusEl.innerHTML = `<span style="color:var(--amber)">⚠️ ${s.name} (${s.nse}) ka NSE price fetch nahi ho saka. Manual CMP dalein.</span>`;
   }
 }
 
@@ -410,33 +495,41 @@ async function fetchAllLivePrices(isAuto = false) {
   const statusEl = document.getElementById("syncStatus");
   const m = getISTMarketState();
   btn.disabled = true;
-  btn.innerText = "⏳ Syncing...";
-  statusEl.innerHTML = `<span style="color:var(--accent)">⏳ ${m.isOpen ? 'Live market' : 'Closing'} prices fetch ho rahe hain...</span>`;
+  btn.innerText = "⏳ Syncing NSE...";
+  statusEl.innerHTML = `<span style="color:var(--accent)">⏳ NSE India / Google Finance se ${stocks.length} stocks fetch ho rahe hain...</span>`;
 
   let updatedCount = 0;
-  await Promise.all(stocks.map(async (s) => {
-    const price = await fetchYahooQuote(s.symbol);
-    if (price !== null) {
-      s.cmp = price;
-      updatedCount++;
+  const batchSize = 4;
+  for (let i = 0; i < stocks.length; i += batchSize) {
+    const batch = stocks.slice(i, i + batchSize);
+    await Promise.all(batch.map(async (s) => {
+      const result = await fetchBestNSEQuote(s);
+      if (result !== null) {
+        s.cmp = result.price;
+        s.lastSource = result.source;
+        updatedCount++;
+      }
+    }));
+    if (updatedCount > 0) {
+      save(true);
+      render();
     }
-  }));
+  }
 
   btn.disabled = false;
-  btn.innerText = "🔄 Sync Now";
+  btn.innerText = "🔄 Sync NSE Live";
   countdownSec = 300;
 
   if (updatedCount > 0) {
     save(true);
     render();
-    const modeTag = m.isOpen ? "Live Market Price" : "Market Close Price";
-    statusEl.innerHTML = `<span class="green">✅ ${updatedCount}/${stocks.length} stocks (${modeTag}) updated!</span>`;
+    const modeTag = m.isOpen ? "Live NSE" : "Close NSE";
+    statusEl.innerHTML = `<span class="green">✅ ${updatedCount}/${stocks.length} stocks (${modeTag}) successfully updated!</span>`;
   } else if (!isAuto) {
-    statusEl.innerHTML = `<span style="color:var(--amber)">⚠️ Live feed blocked/offline hai. <b>"⚡ Edit All / Links"</b> se update karein.</span>`;
+    statusEl.innerHTML = `<span style="color:var(--amber)">⚠️ Network/Proxy busy hai. 2 sec baad <b>"🔄 Sync NSE Live"</b> dabayein ya <b>"⚡ Edit All"</b> se update karein.</span>`;
   }
 }
 
-// Auto 5-Minute Scheduler (9:15 AM to 3:30 PM IST + Final Close Sync after 3:30 PM)
 setInterval(() => {
   const m = getISTMarketState();
   if (m.isOpen) {
@@ -447,7 +540,6 @@ setInterval(() => {
     }
   } else {
     countdownSec = 300;
-    // After 3:31 PM on weekdays, sync official closing price once if not synced yet today
     if (m.isWeekday && m.mins > (15 * 60 + 31)) {
       const closeSyncKey = "singhvi_close_synced_" + m.dateKey;
       if (!localStorage.getItem(closeSyncKey)) {
@@ -461,7 +553,7 @@ setInterval(() => {
 
 function openBulkModal() {
   document.getElementById("bulkList").innerHTML = stocks.map(s => `
-    <div><b>${s.name}</b></div>
+    <div><b>${s.name}</b> <span style="font-size:0.65rem;color:var(--muted)">(${s.nse})</span></div>
     <input type="date" id="bulk_dt_${s.id}" value="${s.recoDate || '2026-10-15'}" />
     <input type="number" step="0.05" id="bulk_rc_${s.id}" value="${s.reco}" />
     <input type="number" step="0.05" id="bulk_in_${s.id}" value="${s.cmp}" />
@@ -478,7 +570,7 @@ function saveBulkPrices() {
     const vd = document.getElementById(`bulk_vd_${s.id}`).value.trim();
     if (dt) s.recoDate = dt;
     if (!isNaN(rc) && rc > 0) s.reco = rc;
-    if (!isNaN(val) && val > 0) s.cmp = val;
+    if (!isNaN(val) && val > 0) { s.cmp = val; s.lastSource = "Manual"; }
     if (vd) s.videoUrl = vd;
   });
   save(true);
@@ -521,16 +613,17 @@ function restoreBackupJSON(event) {
 }
 
 function exportCSV() {
-  const headers = ["Stock Name", "Symbol", "Category", "Recommend Date", "Reco Day Price", "Current/Close CMP", "Since Reco %", "T1", "T2", "T3", "Total Qty", "Avg Buy Price", "Invested", "Current Value", "P&L", "Video Link", "Notes"];
+  const headers = ["Stock Name", "NSE Symbol", "Category", "Recommend Date", "Reco Day Price", "Current/Close CMP", "Since Reco %", "T1", "T2", "T3", "Total Qty", "Avg Buy Price", "Invested", "Current Value", "P&L", "Video Link", "Notes"];
   const rows = stocks.map(s => {
     const qty = s.tranches.reduce((a,b) => a + (b.qty||0), 0);
     const inv = s.tranches.reduce((a,b) => a + (b.qty||0)*(b.price||0), 0);
     const cur = qty * s.cmp;
     const avg = qty > 0 ? (inv / qty).toFixed(2) : 0;
     const chg = (((s.cmp - s.reco) / s.reco) * 100).toFixed(2) + "%";
-    return [s.name, s.symbol, s.series, s.recoDate || "", s.reco, s.cmp, chg, s.targets[0], s.targets[1], s.targets[2], qty, avg, inv.toFixed(2), cur.toFixed(2), (cur - inv).toFixed(2), `"${(s.videoUrl||"").replace(/"/g,'""')}"`, `"${(s.note||"").replace(/"/g,'""')}"`].join(",");
+    return [s.name, s.nse, s.series, s.recoDate || "", s.reco, s.cmp, chg, s.targets[0], s.targets[1], s.targets[2], qty, avg, inv.toFixed(2), cur.toFixed(2), (cur - inv).toFixed(2), `"${(s.videoUrl||"").replace(/"/g,'""')}"`, `"${(s.note||"").replace(/"/g,'""')}"`].join(",");
   });
-  const csv = [headers.join(","), ...rows].join("\n");
+  const csv = [headers.join(","), ...rows].join("
+");
   const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
   const a = document.createElement("a");
   a.href = URL.createObjectURL(blob);
@@ -546,13 +639,13 @@ function setFilter(f, btn) {
 }
 
 function simMove(pct) {
-  stocks.forEach(s => { s.cmp = +(s.cmp * (1 + pct)).toFixed(2); });
+  stocks.forEach(s => { s.cmp = +(s.cmp * (1 + pct)).toFixed(2); s.lastSource = "Simulated"; });
   save(true); render();
 }
 
 function updateCmp(id, val) {
   const s = stocks.find(x => x.id === id);
-  if (s) { s.cmp = parseFloat(val) || 0; save(true); render(); }
+  if (s) { s.cmp = parseFloat(val) || 0; s.lastSource = "Manual"; save(true); render(); }
 }
 
 function toggleSip(id) {
@@ -584,7 +677,7 @@ function render() {
   if (savedSync) document.getElementById("lastUpdated").innerText = "Last Sync: " + savedSync;
 
   const m = getISTMarketState();
-  const cmpLabel = m.isOpen ? "Live CMP (₹)" : "Close CMP (₹)";
+  const cmpLabel = m.isOpen ? "Live NSE CMP (₹)" : "Close NSE CMP (₹)";
 
   document.getElementById("tab_ALL").innerText = `All (${stocks.length})`;
   document.getElementById("tab_Navratri").innerText = `Navratna (${stocks.filter(s=>s.series==='Navratri').length})`;
@@ -657,7 +750,7 @@ function render() {
       <div class="card">
         <div class="card-top">
           <div>
-            <div class="stock-name">${s.name} <span class="symbol-tag">${s.symbol}</span></div>
+            <div class="stock-name">${s.name} <span class="symbol-tag">NSE:${s.nse || s.symbol}</span></div>
             <div style="font-size:0.74rem;color:var(--muted)">Since Reco: <b class="${chgPct >= 0 ? 'green' : 'red'}">${chgPct >= 0 ? '+' : ''}${chgPct}%</b> • Max Upside: <b class="green">+${upsidePct}%</b></div>
           </div>
           <div style="display:flex;gap:5px;align-items:center;">
@@ -677,8 +770,9 @@ function render() {
             <span style="color:var(--muted);font-size:0.72rem">${cmpLabel}</span>
             <div class="cmp-row">
               <input class="cmp-input" type="number" step="0.05" value="${s.cmp}" onchange="updateCmp(${s.id}, this.value)" />
-              <button class="mini-refresh" title="Fetch price" onclick="fetchSinglePrice(${s.id})">↻</button>
+              <button class="mini-refresh" title="Fetch NSE price" onclick="fetchSinglePrice(${s.id})">↻</button>
             </div>
+            ${s.lastSource ? `<span class="src-tag">● ${s.lastSource}</span>` : ''}
           </div>
           <div>
             <span style="color:var(--muted);font-size:0.72rem">Target Progress</span>
@@ -723,7 +817,6 @@ function render() {
   }).join("");
 }
 
-// Initial render + immediate sync on open
 render();
 fetchAllLivePrices(true);
 </script>

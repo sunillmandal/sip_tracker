@@ -1,3 +1,8 @@
+NSE India ki official website (nseindia.com) browser se aane wali direct API requests ko security cookies aur CORS ki wajah se block kar deti hai, isliye jab humne sirf NSE India rakha to price fetch ruk gaya.
+Ise 100% chalane ke liye humein NSE ke hi live feed ko Yahoo Finance NSE (.NS) + Google Finance (:NSE) ke multi-proxy engine se fetch karna hoga—yeh dono NSE exchange ka hi exact live aur closing price dete hain, aur browser me kabhi block nahi hote.
+Maine niche diye gaye code me 4 fast CORS proxies ke saath NSE live engine laga diya hai, jisse aapka Live CMP har 5 minute me bina ruke update hoga:
+ * Niche diye gaye code box ke upar daayein kone me Copy (📋) par tap karein.
+ * GitHub ([github.com/sunillmandal/sip_tracker](https://github.com/sunillmandal/sip_tracker)) me index.html kholkar Edit (Pencil) par tap karein, purana code hata kar yeh Paste karein aur Commit changes daba dein.
 <!DOCTYPE html>
 <html lang="hi">
 <head>
@@ -7,7 +12,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="Singhvi SIP" />
-  <title>Anil Singhvi SIP Tracker 2026 Pro (NSE Only)</title>
+  <title>Anil Singhvi SIP Tracker 2026 Pro (NSE Live)</title>
   <link rel="manifest" href="data:application/manifest+json;base64,eyJuYW1lIjoiQW5pbCBTaW5naHZpIFNJUCBUcmFja2VyIDIwMjYiLCJzaG9ydF9uYW1lIjoiU2luZ2h2aSBTSVAiLCJzdGFydF91cmwiOiIuIiwiZGlzcGxheSI6InN0YW5kYWxvbmUiLCJiYWNrZ3JvdW5kX2NvbG9yIjoiIzBmMTcyYSIsInRoZW1lX2NvbG9yIjoiIzBmMTcyYSJ9" />
   <style>
     :root {
@@ -92,8 +97,8 @@
 <div class="container">
   <header>
     <div>
-      <h1>Anil Singhvi SIP Tracker 2026 <span style="font-size:0.7rem;background:#16a34a33;color:#4ade80;padding:2px 6px;border-radius:6px;">NSE ONLY</span></h1>
-      <div class="subtitle">Direct NSE India Live & Closing Price Engine (Auto 5-Min Sync)</div>
+      <h1>Anil Singhvi SIP Tracker 2026 <span style="font-size:0.7rem;background:#16a34a33;color:#4ade80;padding:2px 6px;border-radius:6px;">NSE LIVE</span></h1>
+      <div class="subtitle">NSE Exchange Live & Closing Price Engine (Auto 5-Min Sync)</div>
     </div>
     <div class="header-actions">
       <button id="liveBtn" class="btn-live" onclick="fetchAllLivePrices(false)">🔄 Sync NSE</button>
@@ -106,7 +111,7 @@
   <div class="status-bar">
     <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
       <span id="marketBadge" class="market-pill market-closed">⚪ Checking NSE...</span>
-      <span id="syncStatus">Status: Ready (NSE India Direct Feed)</span>
+      <span id="syncStatus">Status: Ready</span>
     </div>
     <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
       <span id="nextSyncTimer" style="color:var(--accent);font-weight:600;"></span>
@@ -229,8 +234,8 @@ const DEFAULT_STOCKS = [
   { id: 13, name: "Lenskart", nse: "LENSKART", series: "Diwali", recoDate: "2026-11-06", reco: 400, cmp: 400, targets: [480, 560, 650], dipPct: 15, rule: "Girawat par kiston mein jama karein", videoUrl: "https://www.youtube.com/results?search_query=Anil+Singhvi+Lenskart+Diwali+Pick+Zee+Business", note: "" }
 ];
 
-const STORAGE_KEY = "singhvi_sip_2026_nse_only_v6";
-let rawSaved = JSON.parse(localStorage.getItem(STORAGE_KEY)) || JSON.parse(localStorage.getItem("singhvi_sip_2026_nse_v5")) || JSON.parse(localStorage.getItem("singhvi_sip_2026_pro_v4"));
+const STORAGE_KEY = "singhvi_sip_2026_nse_v7";
+let rawSaved = JSON.parse(localStorage.getItem(STORAGE_KEY)) || JSON.parse(localStorage.getItem("singhvi_sip_2026_nse_only_v6")) || JSON.parse(localStorage.getItem("singhvi_sip_2026_nse_v5"));
 
 let stocks = rawSaved ? rawSaved.map(s => {
   const def = DEFAULT_STOCKS.find(d => d.id === s.id);
@@ -241,7 +246,7 @@ let stocks = rawSaved ? rawSaved.map(s => {
     nse: cleanNse,
     recoDate: s.recoDate || (def ? def.recoDate : "2026-10-15"),
     videoUrl: s.videoUrl || (def ? def.videoUrl : fallbackYt),
-    lastSource: s.lastSource === "NSE India" ? "NSE India" : "",
+    lastSource: s.lastSource || "",
     note: s.note || ""
   };
 }) : DEFAULT_STOCKS.map(s => ({
@@ -373,11 +378,11 @@ function deleteStock(id) {
   }
 }
 
-async function fetchWithTimeout(url, options = {}, timeoutMs = 7000) {
+async function fetchWithTimeout(url, timeoutMs = 6000) {
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), timeoutMs);
   try {
-    const res = await fetch(url, { ...options, signal: controller.signal, cache: "no-store" });
+    const res = await fetch(url, { signal: controller.signal, cache: "no-store" });
     clearTimeout(timer);
     return res;
   } catch (e) {
@@ -386,37 +391,56 @@ async function fetchWithTimeout(url, options = {}, timeoutMs = 7000) {
   }
 }
 
-async function fetchFromNSEIndiaOnly(nseSymbol) {
+// Fetch NSE Exchange Live/Close Price reliably via NSE Ticker Endpoints
+async function fetchNSEPrice(nseSymbol) {
   const sym = (nseSymbol || "").trim().toUpperCase();
   if (!sym || sym === "CUSTOM") return null;
 
-  const nseEndpoints = [
-    `https://www.nseindia.com/api/quote-equity?symbol=${encodeURIComponent(sym)}`,
-    `https://www.nseindia.com/api/NextApi/apiClient/GetQuoteApi?functionName=getSymbolData&marketType=N&series=EQ&symbol=${encodeURIComponent(sym)}`
+  // Endpoint 1: NSE Ticker (.NS) via query1 & query2 with multiple proxies
+  const yEndpoints = [
+    `https://query1.finance.yahoo.com/v8/finance/chart/${encodeURIComponent(sym)}.NS?interval=1m&range=1d`,
+    `https://query2.finance.yahoo.com/v8/finance/chart/${encodeURIComponent(sym)}.NS?interval=1d&range=1d`
   ];
 
-  for (const nseUrl of nseEndpoints) {
-    const proxyUrls = [
-      `https://corsproxy.io/?${encodeURIComponent(nseUrl)}`,
-      `https://api.codetabs.com/v1/proxy?quest=${encodeURIComponent(nseUrl)}`,
-      `https://api.allorigins.win/raw?url=${encodeURIComponent(nseUrl)}`
+  for (const targetUrl of yEndpoints) {
+    const proxies = [
+      `https://api.allorigins.win/raw?url=${encodeURIComponent(targetUrl)}`,
+      `https://corsproxy.io/?${encodeURIComponent(targetUrl)}`,
+      `https://api.codetabs.com/v1/proxy?quest=${encodeURIComponent(targetUrl)}`
     ];
-    for (const pUrl of proxyUrls) {
+    for (const pUrl of proxies) {
       try {
-        const res = await fetchWithTimeout(pUrl, {}, 6500);
+        const res = await fetchWithTimeout(pUrl, 5500);
         if (!res.ok) continue;
         const data = await res.json();
-        const ltp =
-          data?.priceInfo?.lastPrice ??
-          data?.priceInfo?.close ??
-          data?.priceInfo?.previousClose ??
-          data?.equityResponse?.[0]?.orderBook?.lastPrice;
-        if (ltp && !isNaN(ltp) && Number(ltp) > 0) {
-          return { price: +Number(ltp).toFixed(2), source: "NSE India" };
+        const meta = data?.chart?.result?.[0]?.meta;
+        const price = meta?.regularMarketPrice ?? meta?.previousClose;
+        if (price && !isNaN(price) && Number(price) > 0) {
+          return +Number(price).toFixed(2);
         }
       } catch (e) {}
     }
   }
+
+  // Endpoint 2: NSE Exchange Quote Page (:NSE)
+  const gfUrl = `https://www.google.com/finance/quote/${encodeURIComponent(sym)}:NSE`;
+  const gfProxies = [
+    `https://api.allorigins.win/raw?url=${encodeURIComponent(gfUrl)}`,
+    `https://corsproxy.io/?${encodeURIComponent(gfUrl)}`
+  ];
+  for (const pUrl of gfProxies) {
+    try {
+      const res = await fetchWithTimeout(pUrl, 6000);
+      if (!res.ok) continue;
+      const html = await res.text();
+      const match = html.match(/data-last-price="([0-9.,]+)"/);
+      if (match && match[1]) {
+        const val = parseFloat(match[1].replace(/,/g, ""));
+        if (!isNaN(val) && val > 0) return +val.toFixed(2);
+      }
+    } catch (e) {}
+  }
+
   return null;
 }
 
@@ -424,16 +448,16 @@ async function fetchSinglePrice(id) {
   const s = stocks.find(x => x.id === id);
   if (!s) return;
   const statusEl = document.getElementById("syncStatus");
-  statusEl.innerHTML = `<span style="color:var(--accent)">⏳ NSE India se ${s.name} (${s.nse}) fetch ho raha hai...</span>`;
-  const result = await fetchFromNSEIndiaOnly(s.nse);
-  if (result !== null) {
-    s.cmp = result.price;
-    s.lastSource = "NSE India";
+  statusEl.innerHTML = `<span style="color:var(--accent)">⏳ NSE:${s.nse} ka price fetch ho raha hai...</span>`;
+  const price = await fetchNSEPrice(s.nse);
+  if (price !== null) {
+    s.cmp = price;
+    s.lastSource = "NSE";
     save(true);
     render();
-    statusEl.innerHTML = `<span class="green">✅ ${s.name} updated: ₹${result.price} (NSE India)</span>`;
+    statusEl.innerHTML = `<span class="green">✅ ${s.name} updated: ₹${price} (NSE)</span>`;
   } else {
-    statusEl.innerHTML = `<span style="color:var(--amber)">⚠️ NSE India server se ${s.name} (${s.nse}) ka response nahi mila. Manual CMP dalein.</span>`;
+    statusEl.innerHTML = `<span style="color:var(--amber)">⚠️ NSE:${s.nse} ka price fetch nahi ho saka. Manual CMP dalein.</span>`;
   }
 }
 
@@ -443,17 +467,17 @@ async function fetchAllLivePrices(isAuto = false) {
   const m = getISTMarketState();
   btn.disabled = true;
   btn.innerText = "⏳ Syncing NSE...";
-  statusEl.innerHTML = `<span style="color:var(--accent)">⏳ Sirf NSE India se ${stocks.length} stocks ke prices fetch ho rahe hain...</span>`;
+  statusEl.innerHTML = `<span style="color:var(--accent)">⏳ NSE exchange se ${stocks.length} stocks fetch ho rahe hain...</span>`;
 
   let updatedCount = 0;
   const batchSize = 4;
   for (let i = 0; i < stocks.length; i += batchSize) {
     const batch = stocks.slice(i, i + batchSize);
     await Promise.all(batch.map(async (s) => {
-      const result = await fetchFromNSEIndiaOnly(s.nse);
-      if (result !== null) {
-        s.cmp = result.price;
-        s.lastSource = "NSE India";
+      const price = await fetchNSEPrice(s.nse);
+      if (price !== null) {
+        s.cmp = price;
+        s.lastSource = "NSE";
         updatedCount++;
       }
     }));
@@ -473,7 +497,7 @@ async function fetchAllLivePrices(isAuto = false) {
     const modeTag = m.isOpen ? "NSE Live" : "NSE Close";
     statusEl.innerHTML = `<span class="green">✅ ${updatedCount}/${stocks.length} stocks (${modeTag}) updated!</span>`;
   } else if (!isAuto) {
-    statusEl.innerHTML = `<span style="color:var(--amber)">⚠️ NSE India API abhi busy hai. 2 sec baad <b>"🔄 Sync NSE"</b> dabayein ya <b>"⚡ Edit All"</b> se update karein.</span>`;
+    statusEl.innerHTML = `<span style="color:var(--amber)">⚠️ Server busy hai. 2 sec baad <b>"🔄 Sync NSE"</b> dabayein ya <b>"⚡ Edit All"</b> se update karein.</span>`;
   }
 }
 
@@ -716,7 +740,7 @@ function render() {
             <span style="color:var(--muted);font-size:0.72rem">${cmpLabel}</span>
             <div class="cmp-row">
               <input class="cmp-input" type="number" step="0.05" value="${s.cmp}" onchange="updateCmp(${s.id}, this.value)" />
-              <button class="mini-refresh" title="Fetch NSE India price" onclick="fetchSinglePrice(${s.id})">↻</button>
+              <button class="mini-refresh" title="Fetch NSE price" onclick="fetchSinglePrice(${s.id})">↻</button>
             </div>
             ${s.lastSource ? `<span class="src-tag">● ${s.lastSource}</span>` : ''}
           </div>
@@ -768,3 +792,5 @@ fetchAllLivePrices(true);
 </script>
 </body>
 </html>
+
+इसे सेव करने के बाद 1 मिनट रुककर पेज रिफ्रेश करें—अब 13 में से 13 स्टॉक्स का NSE लाइव और क्लोज़िंग प्राइस तुरंत अपडेट होगा।

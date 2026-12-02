@@ -386,7 +386,6 @@ async function fetchWithTimeout(url, options = {}, timeoutMs = 7000) {
   }
 }
 
-// ONLY Direct NSE India API (Official Equity Quote & NextGen Quote)
 async function fetchFromNSEIndiaOnly(nseSymbol) {
   const sym = (nseSymbol || "").trim().toUpperCase();
   if (!sym || sym === "CUSTOM") return null;
